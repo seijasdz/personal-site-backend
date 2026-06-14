@@ -24,7 +24,7 @@ def test_migrations_script_template_exists() -> None:
     assert (PROJECT_ROOT / "migrations" / "script.py.mako").is_file()
 
 
-def test_versions_directory_exists_without_migrations() -> None:
+def test_versions_directory_contains_identity_migration() -> None:
     versions_dir = PROJECT_ROOT / "migrations" / "versions"
 
     assert versions_dir.is_dir()
@@ -35,4 +35,5 @@ def test_versions_directory_exists_without_migrations() -> None:
         if path.suffix == ".py" and path.name != "__init__.py"
     ]
 
-    assert migration_files == []
+    assert len(migration_files) == 1
+    assert migration_files[0].name == "7f3a2b1c9d04_identity_tables.py"

@@ -1,3 +1,6 @@
+import shutil
+from pathlib import Path
+
 import pytest
 
 VALID_DATABASE_URL = (
@@ -5,6 +8,29 @@ VALID_DATABASE_URL = (
 )
 VALID_REDIS_URL = "redis://localhost:6379/0"
 VALID_TASKIQ_BROKER_URL = "redis://localhost:6379/1"
+
+
+def docker_available() -> bool:
+    if shutil.which("docker") is None:
+        return False
+    try:
+        import docker
+
+        client = docker.from_env()
+        client.ping()
+        return True
+    except Exception:
+        return False
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    if docker_available():
+        return
+
+    skip_marker = pytest.mark.skip(reason="Docker is required for integration tests")
+    for item in items:
+        if "tests/integration" in Path(str(item.path)).as_posix():
+            item.add_marker(skip_marker)
 
 
 @pytest.fixture(autouse=True)

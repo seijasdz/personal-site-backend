@@ -29,6 +29,7 @@ dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
     "ruff>=0.9",
+    "testcontainers[postgres]>=4.9",
 ]
 
 [tool.ruff]
@@ -38,6 +39,9 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/env.py" = ["E402", "I001"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -59,3 +63,6 @@ py-modules = ["main"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+markers = [
+    "integration: integration tests requiring real infrastructure",
+]

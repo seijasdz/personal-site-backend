@@ -13,7 +13,15 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata = None
+from infra.database.base import Base  # noqa: E402
+
+# Import ORM models so Alembic metadata includes identity tables.
+from modules.auth.infrastructure.database.session_model import (  # noqa: E402
+    SessionModel,  # noqa: F401
+)
+from modules.auth.infrastructure.database.user_model import UserModel  # noqa: E402, F401
+
+target_metadata = Base.metadata
 
 
 def get_database_url() -> str:
