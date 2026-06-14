@@ -40,25 +40,89 @@ tests/
 
 ## Development Setup
 
-Install dependencies:
+Install dependencies once:
 
 ```bash
 uv sync --group dev
 ```
 
-Copy the environment template and adjust values as needed:
+### Run locally
+
+Follow these steps in order every time you bring up the project:
+
+```text
+cp .env.example .env
+        ↓
+docker compose up
+        ↓
+alembic upgrade head
+        ↓
+seed dev admin (first time only)
+        ↓
+uvicorn
+```
+
+**1. Environment**
 
 ```bash
 cp .env.example .env
 ```
 
-Start local infrastructure services:
+Adjust values in `.env` if needed.
+
+**2. JWT keys**
+
+Generate Ed25519 keys before starting the backend (required for auth):
 
 ```bash
-docker compose up -d
+mkdir -p config/jwt
+
+openssl genpkey -algorithm Ed25519 \
+  -out config/jwt/signing.pem
+
+openssl pkey \
+  -in config/jwt/signing.pem \
+  -pubout \
+  -out config/jwt/verifying.pem
 ```
 
-Stop local infrastructure services:
+**3. Infrastructure**
+
+```bash
+docker compose up
+```
+
+**4. Database schema**
+
+Apply migrations to create tables:
+
+```bash
+uv run alembic upgrade head
+```
+
+**5. Dev admin user (first time only)**
+
+Set seed credentials in `.env` (or export them), then run:
+
+```bash
+# Add to .env:
+# SEED_ADMIN_EMAIL=admin@example.com
+# SEED_ADMIN_PASSWORD=your-dev-password
+# SEED_ADMIN_DISPLAY_NAME=Dev Admin          # optional
+# SEED_ADMIN_ROLE=superadmin                 # optional: superadmin, admin, editor
+
+uv run python scripts/seed_dev_admin.py
+```
+
+The script is idempotent: it skips creation if the email already exists. For local development only — do not use in production.
+
+**6. Application**
+
+```bash
+uv run uvicorn main:app --reload
+```
+
+Stop local infrastructure when finished:
 
 ```bash
 docker compose down

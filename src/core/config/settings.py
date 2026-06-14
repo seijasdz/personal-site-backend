@@ -98,6 +98,17 @@ class Settings(BaseSettings):
 
     @model_validator(mode="before")
     @classmethod
+    def strip_dev_only_env_vars(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        return {
+            key: value
+            for key, value in data.items()
+            if not str(key).lower().startswith("seed_")
+        }
+
+    @model_validator(mode="before")
+    @classmethod
     def apply_environment_defaults(cls, data: Any) -> Any:
         if not isinstance(data, dict):
             return data

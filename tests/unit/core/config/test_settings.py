@@ -101,3 +101,13 @@ def test_clear_settings_cache_reloads_settings(
     assert initial.app_name == "Initial Backend"
     assert reloaded.app_name == "Reloaded Backend"
     assert initial is not reloaded
+
+
+def test_seed_admin_env_vars_are_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SEED_ADMIN_EMAIL", "admin@example.com")
+    monkeypatch.setenv("SEED_ADMIN_PASSWORD", "dev-admin-password")
+    monkeypatch.setenv("SEED_ADMIN_ROLE", "superadmin")
+
+    settings = load_test_settings()
+
+    assert settings.app_name == "CMD Portfolio Backend"
