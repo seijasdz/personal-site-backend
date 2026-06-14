@@ -46,8 +46,10 @@ async def test_login_creates_session_and_returns_tokens(
     assert result.access_token
     assert result.refresh_token
     assert result.session_id
+    assert result.session_id.version == 7
     assert len(session_repository.saved) == 1
     saved_session = session_repository.saved[0]
+    assert saved_session.id.version == 7
     assert refresh_token_hasher.verify(
         result.refresh_token,
         saved_session.refresh_token_hash,

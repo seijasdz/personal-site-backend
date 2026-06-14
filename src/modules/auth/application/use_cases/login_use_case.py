@@ -1,8 +1,7 @@
-from uuid import uuid4
-
 from core.security.clock import Clock, SystemClock
 from core.security.jwt.token_service import JwtTokenService
 from core.security.refresh_token import RefreshTokenGenerator
+from core.uuid7 import uuid7
 from modules.auth.application.commands.login_command import LoginCommand
 from modules.auth.application.contracts.password_hasher import PasswordHasher
 from modules.auth.application.contracts.refresh_token_hasher import RefreshTokenHasher
@@ -51,7 +50,7 @@ class LoginUseCase:
         refresh_token = RefreshTokenGenerator.generate()
         refresh_token_hash = self._refresh_token_hasher.hash(refresh_token)
         session = Session.create(
-            id=uuid4(),
+            id=uuid7(),
             user_id=user.id,
             refresh_token_hash=refresh_token_hash,
             expires_at=now + self._jwt_token_service.refresh_token_ttl,
