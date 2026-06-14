@@ -1,8 +1,12 @@
 import pytest
-from pydantic import SecretStr, ValidationError
+from pydantic import ValidationError
 
-from core.config import Environment, LogLevel, Settings
-from tests.helpers.settings import clear_test_settings_cache, load_test_settings
+from core.config import Environment, LogLevel
+from tests.helpers.settings import (
+    clear_test_settings_cache,
+    load_test_settings,
+    make_test_settings,
+)
 
 
 def test_load_settings_with_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -67,13 +71,7 @@ def test_production_debug_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_settings_are_immutable() -> None:
-    settings = Settings(
-        database_url=SecretStr(
-            "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
-        ),
-        redis_url=SecretStr("redis://localhost:6379/0"),
-        taskiq_broker_url=SecretStr("redis://localhost:6379/1"),
-    )
+    settings = make_test_settings()
 
     with pytest.raises(ValidationError):
         settings.app_name = "Changed Name"

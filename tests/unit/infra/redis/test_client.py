@@ -1,28 +1,16 @@
 from unittest.mock import MagicMock, patch
 
-from pydantic import SecretStr
 from redis.asyncio import Redis
 
-from core.config import Environment, LogLevel, Settings
+from core.config import Settings
 from infra.redis import create_redis_client
+from tests.helpers.settings import VALID_REDIS_URL, make_test_settings
 
-VALID_DATABASE_URL = (
-    "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
-)
-VALID_REDIS_URL = "redis://localhost:6379/0"
-VALID_TASKIQ_BROKER_URL = "redis://localhost:6379/1"
 CUSTOM_REDIS_URL = "redis://redis.example.com:6380/1"
 
 
-def _make_settings(*, redis_url: str = VALID_REDIS_URL) -> Settings:
-    return Settings(
-        app_env=Environment.TEST,
-        log_level=LogLevel.INFO,
-        debug=True,
-        database_url=SecretStr(VALID_DATABASE_URL),
-        redis_url=SecretStr(redis_url),
-        taskiq_broker_url=SecretStr(VALID_TASKIQ_BROKER_URL),
-    )
+def _make_settings(**overrides: object) -> Settings:
+    return make_test_settings(**overrides)
 
 
 @patch("infra.redis.client.Redis.from_url")

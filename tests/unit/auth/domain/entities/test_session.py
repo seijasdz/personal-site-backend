@@ -3,7 +3,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from tests.unit.auth.conftest import SessionFactory
 
-from modules.auth.domain.exceptions.identity_errors import SessionAlreadyRevokedError
+from modules.auth.domain.exceptions.identity_errors import (
+    SessionAlreadyRevokedError,
+    SessionExpiredError,
+)
 
 
 def test_create_session_starts_unrevoked_and_without_last_seen() -> None:
@@ -75,3 +78,36 @@ def test_record_last_seen_rejects_revoked_session() -> None:
 
     with pytest.raises(SessionAlreadyRevokedError, match="revoked session"):
         session.record_last_seen(at=datetime(2026, 1, 3, tzinfo=UTC))
+
+
+def test_rotate_refresh_token_updates_hash_and_last_seen() -> None:
+    session = SessionFactory.create()
+    rotated_at = session.created_at + timedelta(minutes=10)
+    new_hash = session.refresh_token_hash.__class__("rotated-hash")
+
+    session.rotate_refresh_token(refresh_token_hash=new_hash, at=rotated_at)
+
+    assert session.refresh_token_hash == new_hash
+    assert session.last_seen_at == rotated_at
+
+
+def test_rotate_refresh_token_rejects_revoked_session() -> None:
+    session = SessionFactory.build(revoked_at=datetime(2026, 1, 2, tzinfo=UTC))
+
+    with pytest.raises(SessionAlreadyRevokedError, match="revoked session"):
+        session.rotate_refresh_token(
+            refresh_token_hash=session.refresh_token_hash.__class__("new-hash"),
+            at=datetime(2026, 1, 3, tzinfo=UTC),
+        )
+
+
+def test_rotate_refresh_token_rejects_expired_session() -> None:
+    created_at = datetime(2026, 1, 1, tzinfo=UTC)
+    expires_at = created_at + timedelta(hours=1)
+    session = SessionFactory.create(created_at=created_at, expires_at=expires_at)
+
+    with pytest.raises(SessionExpiredError, match="expired session"):
+        session.rotate_refresh_token(
+            refresh_token_hash=session.refresh_token_hash.__class__("new-hash"),
+            at=expires_at,
+        )

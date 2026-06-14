@@ -8,6 +8,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from core.config.database import validate_database_url
 from core.config.environment import Environment, LogLevel
 from core.config.redis import validate_redis_url
+from core.config.security import (
+    validate_ed25519_private_key,
+    validate_ed25519_public_key,
+    validate_jwt_key_path,
+    validate_token_ttl_seconds,
+)
 from core.config.taskiq import validate_taskiq_broker_url
 
 # settings.py lives at src/core/config/settings.py — parents[3] is the project root.
@@ -30,6 +36,12 @@ class Settings(BaseSettings):
     database_url: SecretStr
     redis_url: SecretStr
     taskiq_broker_url: SecretStr
+    jwt_signing_key_path: Path
+    jwt_verifying_key_path: Path
+    jwt_access_token_ttl_seconds: int = Field(default=900)
+    jwt_refresh_token_ttl_seconds: int = Field(default=604_800)
+    jwt_issuer: str = Field(default="cmd-portfolio-backend")
+    jwt_audience: str = Field(default="cmd-portfolio-api")
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -45,6 +57,44 @@ class Settings(BaseSettings):
     @classmethod
     def validate_taskiq_broker_url_field(cls, value: object) -> str:
         return validate_taskiq_broker_url(value)
+
+    @field_validator("jwt_signing_key_path", mode="before")
+    @classmethod
+    def validate_jwt_signing_key_path_field(cls, value: object) -> Path:
+        return validate_jwt_key_path(value, field_name="JWT_SIGNING_KEY_PATH")
+
+    @field_validator("jwt_verifying_key_path", mode="before")
+    @classmethod
+    def validate_jwt_verifying_key_path_field(cls, value: object) -> Path:
+        return validate_jwt_key_path(value, field_name="JWT_VERIFYING_KEY_PATH")
+
+    @field_validator("jwt_access_token_ttl_seconds", mode="before")
+    @classmethod
+    def validate_jwt_access_token_ttl_seconds_field(cls, value: object) -> int:
+        return validate_token_ttl_seconds(
+            value,
+            field_name="JWT_ACCESS_TOKEN_TTL_SECONDS",
+        )
+
+    @field_validator("jwt_refresh_token_ttl_seconds", mode="before")
+    @classmethod
+    def validate_jwt_refresh_token_ttl_seconds_field(cls, value: object) -> int:
+        return validate_token_ttl_seconds(
+            value,
+            field_name="JWT_REFRESH_TOKEN_TTL_SECONDS",
+        )
+
+    @model_validator(mode="after")
+    def validate_jwt_key_material(self) -> Self:
+        from core.security.ed25519_keys import Ed25519KeyLoader
+
+        validate_ed25519_private_key(self.jwt_signing_key_path)
+        validate_ed25519_public_key(self.jwt_verifying_key_path)
+        Ed25519KeyLoader.load(
+            signing_key_path=self.jwt_signing_key_path,
+            verifying_key_path=self.jwt_verifying_key_path,
+        )
+        return self
 
     @model_validator(mode="before")
     @classmethod

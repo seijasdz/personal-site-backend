@@ -110,3 +110,32 @@ async def test_get_session_by_id_returns_none_when_missing(db_session) -> None:
     loaded = await session_repository.get_by_id(uuid4())
 
     assert loaded is None
+
+
+@pytest.mark.asyncio
+async def test_get_session_by_refresh_token_hash(db_session) -> None:
+    user = UserFactory.create(
+        id=uuid4(),
+        email="session-hash@example.com",
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    user_repository = SqlAlchemyUserRepository(db_session)
+    await user_repository.save(user)
+
+    session = SessionFactory.create(
+        id=uuid4(),
+        user_id=user.id,
+        refresh_token_hash="lookup-refresh-hash",
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    session_repository = SqlAlchemySessionRepository(db_session)
+    await session_repository.save(session)
+
+    from modules.auth.domain.value_objects.refresh_token_hash import RefreshTokenHash
+
+    loaded = await session_repository.get_by_refresh_token_hash(
+        RefreshTokenHash("lookup-refresh-hash")
+    )
+
+    assert loaded is not None
+    assert loaded.id == session.id

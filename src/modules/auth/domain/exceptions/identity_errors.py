@@ -28,3 +28,7 @@ class UserAlreadyInactiveError(IdentityDomainError):
 
 class SessionAlreadyRevokedError(IdentityDomainError):
     """Raised when mutating or reusing a revoked session."""
+
+
+class SessionExpiredError(IdentityDomainError):
+    """Raised when mutating or reusing an expired session."""

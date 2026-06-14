@@ -1,25 +1,12 @@
-from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from core.config import Environment, LogLevel, Settings
+from core.config import Settings
 from infra.database import create_engine, create_session_factory
-
-VALID_DATABASE_URL = (
-    "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
-)
-VALID_REDIS_URL = "redis://localhost:6379/0"
-VALID_TASKIQ_BROKER_URL = "redis://localhost:6379/1"
+from tests.helpers.settings import make_test_settings
 
 
-def _make_settings() -> Settings:
-    return Settings(
-        app_env=Environment.TEST,
-        log_level=LogLevel.INFO,
-        debug=True,
-        database_url=SecretStr(VALID_DATABASE_URL),
-        redis_url=SecretStr(VALID_REDIS_URL),
-        taskiq_broker_url=SecretStr(VALID_TASKIQ_BROKER_URL),
-    )
+def _make_settings(**overrides: object) -> Settings:
+    return make_test_settings(**overrides)
 
 
 def test_create_session_factory_returns_async_sessionmaker() -> None:

@@ -5,6 +5,7 @@ from modules.auth.domain.exceptions.identity_errors import (
     InvalidPasswordHashError,
     InvalidRefreshTokenHashError,
     SessionAlreadyRevokedError,
+    SessionExpiredError,
     UserAlreadyActiveError,
     UserAlreadyInactiveError,
 )
@@ -16,6 +17,7 @@ __all__ = [
     "InvalidPasswordHashError",
     "InvalidRefreshTokenHashError",
     "SessionAlreadyRevokedError",
+    "SessionExpiredError",
     "UserAlreadyActiveError",
     "UserAlreadyInactiveError",
 ]

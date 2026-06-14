@@ -7,6 +7,7 @@ from testcontainers.postgres import PostgresContainer
 from infra.database.engine import create_engine
 from infra.database.session import create_session_factory
 from tests.helpers.database import run_migrations, to_asyncpg_url
+from tests.helpers.settings import make_test_settings
 
 
 @pytest.fixture(scope="session")
@@ -25,16 +26,7 @@ def migrated_database_url(postgres_database_url: str) -> str:
 async def db_engine(migrated_database_url: str) -> AsyncIterator[AsyncEngine]:
     from pydantic import SecretStr
 
-    from core.config import Environment, LogLevel, Settings
-
-    settings = Settings(
-        app_env=Environment.TEST,
-        log_level=LogLevel.INFO,
-        debug=True,
-        database_url=SecretStr(migrated_database_url),
-        redis_url=SecretStr("redis://localhost:6379/0"),
-        taskiq_broker_url=SecretStr("redis://localhost:6379/1"),
-    )
+    settings = make_test_settings(database_url=SecretStr(migrated_database_url))
     engine = create_engine(settings)
     yield engine
     await engine.dispose()

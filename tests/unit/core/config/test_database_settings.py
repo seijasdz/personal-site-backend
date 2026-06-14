@@ -1,12 +1,10 @@
 import pytest
-from pydantic import SecretStr, ValidationError
+from pydantic import ValidationError
 
 from core.config import Settings
-from tests.helpers.settings import load_test_settings
+from tests.helpers.settings import load_test_settings, make_test_settings
 
-VALID_DATABASE_URL = (
-    "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
-)
+VALID_DATABASE_URL = "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
 
 
 def test_database_url_loads_from_environment(
@@ -59,11 +57,7 @@ def test_settings_requires_database_url(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_database_url_is_secret() -> None:
-    settings = Settings(
-        database_url=SecretStr(VALID_DATABASE_URL),
-        redis_url=SecretStr("redis://localhost:6379/0"),
-        taskiq_broker_url=SecretStr("redis://localhost:6379/1"),
-    )
+    settings = make_test_settings()
 
     assert "password" not in repr(settings.database_url)
     assert settings.database_url.get_secret_value() == VALID_DATABASE_URL

@@ -4,16 +4,10 @@ from collections.abc import Iterator
 
 import pytest
 import structlog
-from pydantic import SecretStr
 
-from core.config import Environment, LogLevel, Settings
+from core.config import Environment, LogLevel
 from core.logging import configure_logging, get_logger
-
-TEST_DATABASE_URL = (
-    "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
-)
-TEST_REDIS_URL = "redis://localhost:6379/0"
-TEST_TASKIQ_BROKER_URL = "redis://localhost:6379/1"
+from tests.helpers.settings import make_test_settings
 
 
 @pytest.fixture(autouse=True)
@@ -29,12 +23,9 @@ def reset_logging_state() -> Iterator[None]:
 
 
 def test_configure_logging_sets_root_log_level() -> None:
-    settings = Settings(
+    settings = make_test_settings(
         app_env=Environment.TEST,
         log_level=LogLevel.WARNING,
-        database_url=SecretStr(TEST_DATABASE_URL),
-        redis_url=SecretStr(TEST_REDIS_URL),
-        taskiq_broker_url=SecretStr(TEST_TASKIQ_BROKER_URL),
     )
 
     configure_logging(settings)
@@ -43,14 +34,7 @@ def test_configure_logging_sets_root_log_level() -> None:
 
 
 def test_get_logger_returns_bound_logger() -> None:
-    configure_logging(
-        Settings(
-            app_env=Environment.TEST,
-            database_url=SecretStr(TEST_DATABASE_URL),
-            redis_url=SecretStr(TEST_REDIS_URL),
-        taskiq_broker_url=SecretStr(TEST_TASKIQ_BROKER_URL),
-        )
-    )
+    configure_logging(make_test_settings(app_env=Environment.TEST))
 
     logger = get_logger("core.test")
 
@@ -59,14 +43,7 @@ def test_get_logger_returns_bound_logger() -> None:
 
 
 def test_get_logger_without_name_returns_bound_logger() -> None:
-    configure_logging(
-        Settings(
-            app_env=Environment.TEST,
-            database_url=SecretStr(TEST_DATABASE_URL),
-            redis_url=SecretStr(TEST_REDIS_URL),
-        taskiq_broker_url=SecretStr(TEST_TASKIQ_BROKER_URL),
-        )
-    )
+    configure_logging(make_test_settings(app_env=Environment.TEST))
 
     logger = get_logger()
 
@@ -75,13 +52,10 @@ def test_get_logger_without_name_returns_bound_logger() -> None:
 
 
 def test_production_logging_emits_json(capsys: pytest.CaptureFixture[str]) -> None:
-    settings = Settings(
+    settings = make_test_settings(
         app_env=Environment.PRODUCTION,
         log_level=LogLevel.INFO,
         debug=False,
-        database_url=SecretStr(TEST_DATABASE_URL),
-        redis_url=SecretStr(TEST_REDIS_URL),
-        taskiq_broker_url=SecretStr(TEST_TASKIQ_BROKER_URL),
     )
 
     configure_logging(settings)
@@ -100,12 +74,9 @@ def test_production_logging_emits_json(capsys: pytest.CaptureFixture[str]) -> No
 def test_local_logging_uses_console_renderer(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    settings = Settings(
+    settings = make_test_settings(
         app_env=Environment.LOCAL,
         log_level=LogLevel.INFO,
-        database_url=SecretStr(TEST_DATABASE_URL),
-        redis_url=SecretStr(TEST_REDIS_URL),
-        taskiq_broker_url=SecretStr(TEST_TASKIQ_BROKER_URL),
     )
 
     configure_logging(settings)
@@ -124,13 +95,10 @@ def test_local_logging_uses_console_renderer(
 
 
 def test_log_level_filters_messages(capsys: pytest.CaptureFixture[str]) -> None:
-    settings = Settings(
+    settings = make_test_settings(
         app_env=Environment.PRODUCTION,
         log_level=LogLevel.ERROR,
         debug=False,
-        database_url=SecretStr(TEST_DATABASE_URL),
-        redis_url=SecretStr(TEST_REDIS_URL),
-        taskiq_broker_url=SecretStr(TEST_TASKIQ_BROKER_URL),
     )
 
     configure_logging(settings)
@@ -147,14 +115,11 @@ def test_log_level_filters_messages(capsys: pytest.CaptureFixture[str]) -> None:
 def test_configure_logging_uses_provided_settings(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    settings = Settings(
+    settings = make_test_settings(
         app_name="Custom Backend",
         app_env=Environment.STAGING,
         log_level=LogLevel.INFO,
         debug=False,
-        database_url=SecretStr(TEST_DATABASE_URL),
-        redis_url=SecretStr(TEST_REDIS_URL),
-        taskiq_broker_url=SecretStr(TEST_TASKIQ_BROKER_URL),
     )
 
     configure_logging(settings)

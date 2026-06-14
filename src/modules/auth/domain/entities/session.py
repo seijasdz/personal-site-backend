@@ -3,7 +3,10 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from modules.auth.domain.exceptions.identity_errors import SessionAlreadyRevokedError
+from modules.auth.domain.exceptions.identity_errors import (
+    SessionAlreadyRevokedError,
+    SessionExpiredError,
+)
 from modules.auth.domain.value_objects.refresh_token_hash import RefreshTokenHash
 
 
@@ -94,4 +97,21 @@ class Session:
             raise SessionAlreadyRevokedError(
                 "Cannot update last seen on a revoked session."
             )
+        self._last_seen_at = at
+
+    def rotate_refresh_token(
+        self,
+        *,
+        refresh_token_hash: RefreshTokenHash,
+        at: datetime,
+    ) -> None:
+        if self.is_revoked():
+            raise SessionAlreadyRevokedError(
+                "Cannot rotate refresh token on a revoked session."
+            )
+        if self.is_expired(at=at):
+            raise SessionExpiredError(
+                "Cannot rotate refresh token on an expired session."
+            )
+        self._refresh_token_hash = refresh_token_hash
         self._last_seen_at = at
