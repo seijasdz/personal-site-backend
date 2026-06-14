@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio
+      REDIS_URL: redis://localhost:6379/0
+      TASKIQ_BROKER_URL: redis://localhost:6379/1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Pyright
+        run: uv run pyright
+
+      - name: Pytest
+        run: uv run pytest tests/ -q
+
+      - name: Validate Alembic configuration
+        run: |
+          uv run python -c "
+          from pathlib import Path
+
+          from alembic.config import Config
+
+          config = Config('alembic.ini')
+          script_location = config.get_main_option('script_location')
+          assert script_location == 'migrations'
+          assert Path(script_location, 'env.py').is_file()
+          "
+          uv run alembic heads
