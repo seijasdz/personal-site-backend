@@ -1,22 +1,8 @@
-from collections.abc import Iterator
-
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from core.config import (
-    Environment,
-    LogLevel,
-    Settings,
-    clear_settings_cache,
-    load_settings,
-)
-
-
-@pytest.fixture(autouse=True)
-def reset_settings_cache() -> Iterator[None]:
-    clear_settings_cache()
-    yield
-    clear_settings_cache()
+from core.config import Environment, LogLevel, Settings
+from tests.helpers.settings import clear_test_settings_cache, load_test_settings
 
 
 def test_load_settings_with_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -25,7 +11,7 @@ def test_load_settings_with_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("DEBUG", raising=False)
     monkeypatch.delenv("LOG_LEVEL", raising=False)
 
-    settings = load_settings()
+    settings = load_test_settings()
 
     assert settings.app_name == "CMD Portfolio Backend"
     assert settings.app_env == Environment.LOCAL
@@ -41,7 +27,7 @@ def test_load_settings_from_environment_variables(
     monkeypatch.setenv("DEBUG", "false")
     monkeypatch.setenv("LOG_LEVEL", "WARNING")
 
-    settings = load_settings()
+    settings = load_test_settings()
 
     assert settings.app_name == "Test Backend"
     assert settings.app_env == Environment.DEVELOPMENT
@@ -53,7 +39,7 @@ def test_debug_defaults_from_environment(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.delenv("DEBUG", raising=False)
     monkeypatch.setenv("APP_ENV", "production")
 
-    settings = load_settings()
+    settings = load_test_settings()
 
     assert settings.debug is False
 
@@ -62,14 +48,14 @@ def test_invalid_app_env_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "invalid")
 
     with pytest.raises(ValidationError):
-        load_settings()
+        load_test_settings()
 
 
 def test_invalid_log_level_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LOG_LEVEL", "verbose")
 
     with pytest.raises(ValidationError):
-        load_settings()
+        load_test_settings()
 
 
 def test_production_debug_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -77,7 +63,7 @@ def test_production_debug_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DEBUG", "true")
 
     with pytest.raises(ValidationError):
-        load_settings()
+        load_test_settings()
 
 
 def test_settings_are_immutable() -> None:
@@ -96,9 +82,9 @@ def test_settings_are_immutable() -> None:
 def test_load_settings_is_cached(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_NAME", "Cached Backend")
 
-    first = load_settings()
+    first = load_test_settings()
     monkeypatch.setenv("APP_NAME", "Changed Backend")
-    second = load_settings()
+    second = load_test_settings()
 
     assert first is second
     assert second.app_name == "Cached Backend"
@@ -108,11 +94,11 @@ def test_clear_settings_cache_reloads_settings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("APP_NAME", "Initial Backend")
-    initial = load_settings()
+    initial = load_test_settings()
 
     monkeypatch.setenv("APP_NAME", "Reloaded Backend")
-    clear_settings_cache()
-    reloaded = load_settings()
+    clear_test_settings_cache()
+    reloaded = load_test_settings()
 
     assert initial.app_name == "Initial Backend"
     assert reloaded.app_name == "Reloaded Backend"

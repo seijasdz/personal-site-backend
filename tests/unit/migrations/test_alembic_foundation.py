@@ -13,7 +13,7 @@ def test_alembic_ini_configures_migration_environment() -> None:
     parser.read(PROJECT_ROOT / "alembic.ini")
 
     assert parser.get("alembic", "script_location") == "migrations"
-    assert parser.get("alembic", "prepend_sys_path") == "src"
+    assert not parser.has_option("alembic", "prepend_sys_path")
 
 
 def test_migrations_env_py_exists() -> None:
