@@ -5,6 +5,8 @@ import pytest
 
 from tests.helpers.security import get_test_jwt_key_paths
 
+pytest_plugins = ["tests.integration.infra.storage.conftest"]
+
 VALID_DATABASE_URL = "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
 VALID_REDIS_URL = "redis://localhost:6379/0"
 VALID_TASKIQ_BROKER_URL = "redis://localhost:6379/1"

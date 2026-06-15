@@ -38,4 +38,9 @@ def test_versions_directory_contains_identity_and_media_migrations() -> None:
     assert migration_files == [
         "7f3a2b1c9d04_identity_tables.py",
         "b2c4d6e8f0a1_media_assets_table.py",
+        "c3d5e7f9a1b2_technologies_table.py",
+        "d4e6f8a0b2c3_services_table.py",
+        "e5f7a9b1c3d4_experience_entries_tables.py",
+        "f6a8b0c2d4e5_certifications_tables.py",
+        "g7b9c1d3e5f6_projects_tables.py",
     ]

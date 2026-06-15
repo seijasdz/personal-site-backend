@@ -20,8 +20,33 @@ from modules.auth.infrastructure.database.session_model import (  # noqa: E402
     SessionModel,  # noqa: F401
 )
 from modules.auth.infrastructure.database.user_model import UserModel  # noqa: E402, F401
+from modules.certifications.infrastructure.database.certification_model import (  # noqa: E402
+    CertificationModel,  # noqa: F401
+)
+from modules.certifications.infrastructure.database.certification_technology_model import (  # noqa: E402
+    CertificationTechnologyModel,  # noqa: F401
+)
+from modules.projects.infrastructure.database.project_join_models import (  # noqa: E402
+    ProjectRelatedProjectModel,  # noqa: F401
+    ProjectTechnologyModel,  # noqa: F401
+)
+from modules.projects.infrastructure.database.project_model import (  # noqa: E402
+    ProjectModel,  # noqa: F401
+)
 from modules.media.infrastructure.database.media_asset_model import (  # noqa: E402
     MediaAssetModel,  # noqa: F401
+)
+from modules.experience.infrastructure.database.experience_entry_model import (  # noqa: E402
+    ExperienceEntryModel,  # noqa: F401
+)
+from modules.experience.infrastructure.database.experience_entry_technology_model import (  # noqa: E402
+    ExperienceEntryTechnologyModel,  # noqa: F401
+)
+from modules.services.infrastructure.database.service_model import (  # noqa: E402
+    ServiceModel,  # noqa: F401
+)
+from modules.technologies.infrastructure.database.technology_model import (  # noqa: E402
+    TechnologyModel,  # noqa: F401
 )
 
 target_metadata = Base.metadata
