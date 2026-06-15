@@ -1,4 +1,4 @@
-import json
+from typing import Any
 
 from fastapi import HTTPException, UploadFile, status
 
@@ -15,7 +15,7 @@ class MediaPresentationMapper:
         alt_text: str | None = None,
         width: int | None = None,
         height: int | None = None,
-        metadata_json: str | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> UploadMediaCommand:
         content = await file.read()
         filename = (file.filename or "").strip()
@@ -36,8 +36,6 @@ class MediaPresentationMapper:
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="Upload mime type must not be empty.",
             )
-
-        metadata = MediaPresentationMapper._parse_metadata(metadata_json)
 
         return UploadMediaCommand(
             content=content,
@@ -60,24 +58,3 @@ class MediaPresentationMapper:
             checksum=result.checksum,
             created_at=result.created_at,
         )
-
-    @staticmethod
-    def _parse_metadata(metadata_json: str | None) -> dict | None:
-        if metadata_json is None or not metadata_json.strip():
-            return None
-
-        try:
-            parsed = json.loads(metadata_json)
-        except json.JSONDecodeError as error:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail="Upload metadata must be valid JSON.",
-            ) from error
-
-        if not isinstance(parsed, dict):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                detail="Upload metadata must be a JSON object.",
-            )
-
-        return parsed

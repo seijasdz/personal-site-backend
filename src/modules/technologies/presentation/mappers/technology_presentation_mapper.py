@@ -34,7 +34,7 @@ class TechnologyPresentationMapper:
             slug=request.slug,
             description=request.description,
             website=request.website,
-            icon_media_id=_parse_optional_uuid(request.icon_media_id),
+            icon_media_id=request.icon_media_id,
         )
 
     @staticmethod
@@ -52,7 +52,7 @@ class TechnologyPresentationMapper:
             slug=request.slug,
             description=request.description,
             website=request.website,
-            icon_media_id=_parse_optional_uuid(request.icon_media_id),
+            icon_media_id=request.icon_media_id,
         )
 
     @staticmethod
@@ -102,9 +102,3 @@ class TechnologyPresentationMapper:
             total=result.total,
             pages=result.pages,
         )
-
-
-def _parse_optional_uuid(value: str | None) -> UUID | None:
-    if value is None or not value.strip():
-        return None
-    return UUID(value)

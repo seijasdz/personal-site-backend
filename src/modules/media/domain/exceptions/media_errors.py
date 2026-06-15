@@ -8,3 +8,7 @@ class InvalidMediaAssetError(MediaDomainError):
 
 class MediaAssetAlreadyDeletedError(MediaDomainError):
     """Raised when a soft-deleted media asset is deleted again."""
+
+
+class DuplicateMediaChecksumError(MediaDomainError):
+    """Raised when a media asset checksum violates uniqueness."""

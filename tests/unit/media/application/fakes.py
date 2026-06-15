@@ -4,7 +4,6 @@ from collections.abc import AsyncIterator, Callable
 from types import TracebackType
 from uuid import UUID
 
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database.unit_of_work import UnitOfWork
@@ -14,6 +13,7 @@ from core.storage.exceptions import ObjectNotFoundError, StorageOperationError
 from core.storage.storage_object import StorageObject
 from core.storage.storage_port import StoragePort
 from modules.media.domain.entities.media_asset import MediaAsset
+from modules.media.domain.exceptions.media_errors import DuplicateMediaChecksumError
 from modules.media.domain.repositories.media_asset_repository import (
     MediaAssetRepository,
 )
@@ -90,7 +90,9 @@ class FakeMediaAssetRepository(MediaAssetRepository):
         if self.fail_save:
             raise RuntimeError("Repository save failed.")
         if media_asset.checksum in self.duplicate_checksums:
-            raise IntegrityError("INSERT", {}, Exception("duplicate checksum"))
+            raise DuplicateMediaChecksumError(
+                "Media asset with the same checksum already exists."
+            )
         self.duplicate_checksums.add(media_asset.checksum)
         self.saved_assets[media_asset.id] = media_asset
 
@@ -144,8 +146,8 @@ class FakeEventDispatcher(EventDispatcher):
 
 def fake_repository_factory(
     repository: FakeMediaAssetRepository,
-) -> Callable[[AsyncSession], MediaAssetRepository]:
-    def factory(_: AsyncSession) -> MediaAssetRepository:
+) -> Callable[[object], MediaAssetRepository]:
+    def factory(_: object) -> MediaAssetRepository:
         return repository
 
     return factory

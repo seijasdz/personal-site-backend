@@ -10,6 +10,7 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 
 revision: str = "g7b9c1d3e5f6"
@@ -17,27 +18,29 @@ down_revision: str | Sequence[str] | None = "f6a8b0c2d4e5"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-PUBLICATION_STATUS_ENUM = sa.Enum(
+publication_status_enum = postgresql.ENUM(
     "draft",
     "published",
     "archived",
     name="publication_status_enum",
+    create_type=False,
 )
 
-PROJECT_TYPE_ENUM = sa.Enum(
+project_type_enum = postgresql.ENUM(
     "personal",
     "professional",
     "open_source",
     "experimental",
     "research",
     name="project_type_enum",
+    create_type=False,
 )
 
 
 def upgrade() -> None:
     bind = op.get_bind()
-    PUBLICATION_STATUS_ENUM.create(bind, checkfirst=True)
-    PROJECT_TYPE_ENUM.create(bind, checkfirst=True)
+    publication_status_enum.create(bind, checkfirst=True)
+    project_type_enum.create(bind, checkfirst=True)
 
     op.create_table(
         "projects",
@@ -46,8 +49,8 @@ def upgrade() -> None:
         sa.Column("slug", sa.String(length=255), nullable=False),
         sa.Column("summary", sa.Text(), nullable=False),
         sa.Column("description", sa.Text(), nullable=False),
-        sa.Column("project_type", PROJECT_TYPE_ENUM, nullable=False),
-        sa.Column("publication_status", PUBLICATION_STATUS_ENUM, nullable=False),
+        sa.Column("project_type", project_type_enum, nullable=False),
+        sa.Column("publication_status", publication_status_enum, nullable=False),
         sa.Column("is_featured", sa.Boolean(), nullable=False, server_default="false"),
         sa.Column("publish_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("seo_meta", JSONB(), nullable=False),
@@ -182,5 +185,5 @@ def downgrade() -> None:
     op.drop_table("projects")
 
     bind = op.get_bind()
-    PROJECT_TYPE_ENUM.drop(bind, checkfirst=True)
-    PUBLICATION_STATUS_ENUM.drop(bind, checkfirst=True)
+    project_type_enum.drop(bind, checkfirst=True)
+    publication_status_enum.drop(bind, checkfirst=True)

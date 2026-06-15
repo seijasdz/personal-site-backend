@@ -92,6 +92,61 @@ def test_create_technology_returns_created_response(
     assert response.json()["slug"] == "python"
 
 
+def test_create_technology_returns_422_for_invalid_icon_media_id(
+    authenticated_technology_client,
+) -> None:
+    response = authenticated_technology_client.post(
+        "/api/v1/admin/technologies",
+        json={
+            "name": "Python",
+            "category": "language",
+            "icon_media_id": "string",
+        },
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_create_technology_accepts_empty_icon_media_id(
+    authenticated_technology_app,
+    authenticated_technology_client,
+    current_user,
+) -> None:
+    technology_id = uuid7()
+    created_at = datetime(2026, 1, 1, tzinfo=UTC)
+    fake_use_case = FakeCreateTechnologyUseCase()
+
+    async def execute(command: CreateTechnologyCommand) -> TechnologyResult:
+        assert command.icon_media_id is None
+        return TechnologyResult(
+            technology_id=technology_id,
+            name="Python",
+            slug="python",
+            description=None,
+            website=None,
+            category=TechnologyCategory.LANGUAGE,
+            icon_media_id=None,
+            created_by=current_user.id,
+            updated_by=current_user.id,
+            created_at=created_at,
+            updated_at=created_at,
+        )
+
+    fake_use_case.execute = execute  # type: ignore[method-assign]
+    authenticated_technology_app.dependency_overrides[
+        get_create_technology_use_case
+    ] = lambda: fake_use_case
+
+    response = authenticated_technology_client.post(
+        "/api/v1/admin/technologies",
+        json={"name": "Python", "category": "language", "icon_media_id": ""},
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 201
+
+
 def test_create_technology_returns_409_for_duplicate_slug(
     authenticated_technology_app,
     authenticated_technology_client,

@@ -1,13 +1,18 @@
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from core.config import Settings
 from tests.helpers.security import get_test_jwt_key_paths
 from tests.helpers.settings import (
     clear_test_settings_cache,
     load_test_settings,
     make_test_settings,
+    settings_without_env_file,
 )
+
+VALID_STORAGE_ENDPOINT = "http://localhost:9000"
+VALID_STORAGE_BUCKET = "cmd-portfolio"
+VALID_STORAGE_ACCESS_KEY = "minioadmin"
+VALID_STORAGE_SECRET_KEY = "minioadmin"
 
 
 def test_load_settings_includes_jwt_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -66,11 +71,23 @@ def test_settings_require_all_jwt_fields(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.delenv("JWT_SIGNING_KEY_PATH", raising=False)
     monkeypatch.delenv("JWT_VERIFYING_KEY_PATH", raising=False)
 
-    with pytest.raises(ValidationError):
-        Settings(
+    with pytest.raises(ValidationError) as exc_info:
+        settings_without_env_file(
             database_url=SecretStr(
                 "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
             ),
             redis_url=SecretStr("redis://localhost:6379/0"),
             taskiq_broker_url=SecretStr("redis://localhost:6379/1"),
-        )  # pyright: ignore[reportCallIssue]
+            storage_endpoint=VALID_STORAGE_ENDPOINT,
+            storage_bucket=VALID_STORAGE_BUCKET,
+            storage_access_key=VALID_STORAGE_ACCESS_KEY,
+            storage_secret_key=SecretStr(VALID_STORAGE_SECRET_KEY),
+        )
+
+    missing_fields = {
+        error["loc"][0]
+        for error in exc_info.value.errors()
+        if error["type"] == "missing"
+    }
+    assert "jwt_signing_key_path" in missing_fields
+    assert "jwt_verifying_key_path" in missing_fields

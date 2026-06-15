@@ -1,9 +1,10 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from shared.domain.enums.project_type import ProjectType
+from shared.presentation.uuid_form import normalize_optional_uuid
 
 
 class SeoMetaRequest(BaseModel):
@@ -48,6 +49,11 @@ class CreateProjectRequest(BaseModel):
     technologies: list[ProjectTechnologyRequest] = Field(default_factory=list)
     related_projects: list[ProjectRelatedProjectRequest] = Field(default_factory=list)
 
+    @field_validator("cover_media_id", mode="before")
+    @classmethod
+    def normalize_cover_media_id(cls, value: object) -> object:
+        return normalize_optional_uuid(value)
+
 
 class UpdateProjectRequest(BaseModel):
     title: str = Field(min_length=1, max_length=255)
@@ -63,3 +69,8 @@ class UpdateProjectRequest(BaseModel):
     metrics: list[ProjectMetricRequest] = Field(default_factory=list)
     technologies: list[ProjectTechnologyRequest] = Field(default_factory=list)
     related_projects: list[ProjectRelatedProjectRequest] = Field(default_factory=list)
+
+    @field_validator("cover_media_id", mode="before")
+    @classmethod
+    def normalize_cover_media_id(cls, value: object) -> object:
+        return normalize_optional_uuid(value)

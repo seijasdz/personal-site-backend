@@ -91,6 +91,67 @@ def test_upload_media_returns_422_for_empty_file(
     assert response.json()["detail"] == "Upload file must not be empty."
 
 
+def test_upload_media_returns_422_for_invalid_metadata(
+    authenticated_media_client,
+) -> None:
+    response = authenticated_media_client.post(
+        "/api/v1/admin/media",
+        files={"file": ("photo.png", b"upload-content", "image/png")},
+        data={"metadata": "not-json"},
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_upload_media_returns_422_for_non_object_metadata(
+    authenticated_media_client,
+) -> None:
+    response = authenticated_media_client.post(
+        "/api/v1/admin/media",
+        files={"file": ("photo.png", b"upload-content", "image/png")},
+        data={"metadata": '["value"]'},
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_upload_media_accepts_valid_metadata_json(
+    authenticated_media_app,
+    authenticated_media_client,
+) -> None:
+    media_id = uuid7()
+    created_at = datetime(2026, 1, 1, tzinfo=UTC)
+    fake_use_case = FakeUploadMediaUseCase()
+
+    async def execute(command: UploadMediaCommand) -> UploadMediaResult:
+        assert command.metadata == {"source": "admin"}
+        return UploadMediaResult(
+            media_id=media_id,
+            storage_path=f"media/{media_id}/photo.png",
+            filename="photo.png",
+            mime_type="image/png",
+            size=len(command.content),
+            checksum="checksum-value",
+            created_at=created_at,
+        )
+
+    fake_use_case.execute = execute  # type: ignore[method-assign]
+    authenticated_media_app.dependency_overrides[get_upload_media_use_case] = lambda: (
+        fake_use_case
+    )
+
+    response = authenticated_media_client.post(
+        "/api/v1/admin/media",
+        files={"file": ("photo.png", b"upload-content", "image/png")},
+        data={"metadata": '{"source": "admin"}'},
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 201
+
+
 def test_upload_media_returns_409_for_duplicate_media(
     authenticated_media_app,
     authenticated_media_client,

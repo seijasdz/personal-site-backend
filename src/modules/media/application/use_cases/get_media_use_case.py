@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from core.database.unit_of_work import UnitOfWork
 from core.storage.exceptions import ObjectNotFoundError
 from core.storage.storage_port import StoragePort
@@ -15,9 +13,8 @@ from modules.media.application.queries.get_media_query import GetMediaQuery
 from modules.media.domain.repositories.media_asset_repository import (
     MediaAssetRepository,
 )
-from modules.media.infrastructure.repositories.sqlalchemy_media_asset_repository import (  # noqa: E501
-    SqlAlchemyMediaAssetRepository,
-)
+
+RepositoryFactory = Callable[[object], MediaAssetRepository]
 
 
 class GetMediaUseCase:
@@ -26,10 +23,7 @@ class GetMediaUseCase:
         *,
         storage_port: StoragePort,
         unit_of_work_factory: Callable[[], UnitOfWork],
-        repository_factory: Callable[
-            [AsyncSession],
-            MediaAssetRepository,
-        ] = SqlAlchemyMediaAssetRepository,
+        repository_factory: RepositoryFactory,
     ) -> None:
         self._storage_port = storage_port
         self._unit_of_work_factory = unit_of_work_factory

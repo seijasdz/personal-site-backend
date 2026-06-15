@@ -1,7 +1,9 @@
 from datetime import date
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from shared.presentation.uuid_form import normalize_optional_uuid
 
 
 class ExperienceTechnologyRequest(BaseModel):
@@ -21,6 +23,11 @@ class CreateExperienceRequest(BaseModel):
     logo_media_id: UUID | None = None
     technologies: list[ExperienceTechnologyRequest] = Field(default_factory=list)
 
+    @field_validator("logo_media_id", mode="before")
+    @classmethod
+    def normalize_logo_media_id(cls, value: object) -> object:
+        return normalize_optional_uuid(value)
+
 
 class UpdateExperienceRequest(BaseModel):
     company: str = Field(min_length=1, max_length=255)
@@ -33,3 +40,8 @@ class UpdateExperienceRequest(BaseModel):
     end_date: date | None = None
     logo_media_id: UUID | None = None
     technologies: list[ExperienceTechnologyRequest] = Field(default_factory=list)
+
+    @field_validator("logo_media_id", mode="before")
+    @classmethod
+    def normalize_logo_media_id(cls, value: object) -> object:
+        return normalize_optional_uuid(value)

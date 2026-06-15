@@ -17,6 +17,7 @@ from modules.media.presentation.mappers.media_presentation_mapper import (
     MediaPresentationMapper,
 )
 from modules.media.presentation.responses.media_responses import UploadMediaResponse
+from shared.presentation.json_form import OptionalJsonObjectForm
 
 router = APIRouter(prefix="/admin/media", tags=["admin-media"])
 
@@ -33,14 +34,23 @@ async def upload_media(
     alt_text: Annotated[str | None, Form()] = None,
     width: Annotated[int | None, Form()] = None,
     height: Annotated[int | None, Form()] = None,
-    metadata: Annotated[str | None, Form()] = None,
+    metadata: Annotated[
+        OptionalJsonObjectForm,
+        Form(
+            description=(
+                "Optional metadata as a JSON object string. "
+                'Example: {"source": "admin", "variant": "original"}'
+            ),
+            json_schema_extra={"example": '{"source": "admin"}'},
+        ),
+    ] = None,
 ) -> UploadMediaResponse:
     command = await MediaPresentationMapper.to_upload_media_command(
         file=file,
         alt_text=alt_text,
         width=width,
         height=height,
-        metadata_json=metadata,
+        metadata=metadata,
     )
     result = await upload_use_case.execute(command)
     return MediaPresentationMapper.to_upload_media_response(result)

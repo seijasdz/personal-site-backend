@@ -2,9 +2,6 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from core.database.unit_of_work import UnitOfWork
 from core.events.event_dispatcher import EventDispatcher
 from core.security.clock import Clock, SystemClock
@@ -21,12 +18,12 @@ from modules.media.application.exceptions.media_application_errors import (
 from modules.media.application.storage_path import build_media_storage_path
 from modules.media.domain.entities.media_asset import MediaAsset
 from modules.media.domain.events.media_uploaded_event import MediaUploadedEvent
+from modules.media.domain.exceptions.media_errors import DuplicateMediaChecksumError
 from modules.media.domain.repositories.media_asset_repository import (
     MediaAssetRepository,
 )
-from modules.media.infrastructure.repositories.sqlalchemy_media_asset_repository import (  # noqa: E501
-    SqlAlchemyMediaAssetRepository,
-)
+
+RepositoryFactory = Callable[[object], MediaAssetRepository]
 
 
 class UploadMediaUseCase:
@@ -36,10 +33,7 @@ class UploadMediaUseCase:
         storage_port: StoragePort,
         unit_of_work_factory: Callable[[], UnitOfWork],
         event_dispatcher: EventDispatcher,
-        repository_factory: Callable[
-            [AsyncSession],
-            MediaAssetRepository,
-        ] = SqlAlchemyMediaAssetRepository,
+        repository_factory: RepositoryFactory,
         clock: Clock | None = None,
     ) -> None:
         self._storage_port = storage_port
@@ -104,11 +98,9 @@ class UploadMediaUseCase:
         except DuplicateMediaError:
             await self._compensate_storage_upload(storage_path, storage_uploaded)
             raise
-        except IntegrityError as error:
+        except DuplicateMediaChecksumError as error:
             await self._compensate_storage_upload(storage_path, storage_uploaded)
-            raise DuplicateMediaError(
-                "Media asset with the same checksum already exists."
-            ) from error
+            raise DuplicateMediaError(str(error)) from error
         except StorageError:
             raise
         except MediaUploadError:

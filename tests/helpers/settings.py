@@ -34,6 +34,10 @@ def make_test_settings(**overrides: Any) -> Settings:
     return Settings(**{**default_settings_kwargs(), **overrides})
 
 
+def settings_without_env_file(**overrides: Any) -> Settings:
+    return Settings(_env_file=None, **overrides)  # pyright: ignore[reportCallIssue]
+
+
 @lru_cache
 def load_test_settings() -> Settings:
     return Settings(_env_file=None)  # pyright: ignore[reportCallIssue]

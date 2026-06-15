@@ -10,13 +10,14 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision: str = "c3d5e7f9a1b2"
 down_revision: str | Sequence[str] | None = "b2c4d6e8f0a1"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-TECHNOLOGY_CATEGORY_ENUM = sa.Enum(
+technology_category_enum = postgresql.ENUM(
     "language",
     "framework",
     "database",
@@ -25,12 +26,13 @@ TECHNOLOGY_CATEGORY_ENUM = sa.Enum(
     "devops",
     "tool",
     name="technology_category_enum",
+    create_type=False,
 )
 
 
 def upgrade() -> None:
     bind = op.get_bind()
-    TECHNOLOGY_CATEGORY_ENUM.create(bind, checkfirst=True)
+    technology_category_enum.create(bind, checkfirst=True)
 
     op.create_table(
         "technologies",
@@ -39,7 +41,7 @@ def upgrade() -> None:
         sa.Column("slug", sa.String(length=255), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
         sa.Column("website", sa.Text(), nullable=True),
-        sa.Column("category", TECHNOLOGY_CATEGORY_ENUM, nullable=False),
+        sa.Column("category", technology_category_enum, nullable=False),
         sa.Column("icon_media_id", sa.Uuid(), nullable=True),
         sa.Column("created_by", sa.Uuid(), nullable=False),
         sa.Column("updated_by", sa.Uuid(), nullable=False),
@@ -73,4 +75,4 @@ def downgrade() -> None:
     op.drop_table("technologies")
 
     bind = op.get_bind()
-    TECHNOLOGY_CATEGORY_ENUM.drop(bind, checkfirst=True)
+    technology_category_enum.drop(bind, checkfirst=True)

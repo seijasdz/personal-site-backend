@@ -11,9 +11,16 @@ from modules.media.application.exceptions.media_application_errors import (
 from modules.media.application.queries.get_media_query import GetMediaQuery
 from modules.media.application.use_cases.get_media_use_case import GetMediaUseCase
 from modules.media.application.use_cases.upload_media_use_case import UploadMediaUseCase
+from modules.media.domain.repositories.media_asset_repository import (
+    MediaAssetRepository,
+)
 from modules.media.infrastructure.repositories.sqlalchemy_media_asset_repository import (  # noqa: E501
     SqlAlchemyMediaAssetRepository,
 )
+
+
+def _media_repository_factory(session: object) -> MediaAssetRepository:
+    return SqlAlchemyMediaAssetRepository(session)  # type: ignore[arg-type]
 
 
 def build_upload_use_case(db_engine, storage_provider) -> UploadMediaUseCase:
@@ -23,6 +30,7 @@ def build_upload_use_case(db_engine, storage_provider) -> UploadMediaUseCase:
         storage_port=storage_provider,
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         event_dispatcher=InProcessEventDispatcher(),
+        repository_factory=_media_repository_factory,
     )
 
 
@@ -32,6 +40,7 @@ def build_get_use_case(db_engine, storage_provider) -> GetMediaUseCase:
     return GetMediaUseCase(
         storage_port=storage_provider,
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_media_repository_factory,
     )
 
 
