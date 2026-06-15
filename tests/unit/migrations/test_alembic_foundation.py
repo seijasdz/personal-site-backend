@@ -43,4 +43,8 @@ def test_versions_directory_contains_identity_and_media_migrations() -> None:
         "e5f7a9b1c3d4_experience_entries_tables.py",
         "f6a8b0c2d4e5_certifications_tables.py",
         "g7b9c1d3e5f6_projects_tables.py",
+        "h8c0d2e4f6a7_blog_tables.py",
+        "i9d1e3f5a7b8_architecture_tables.py",
+        "j0a1b2c3d4e5_ai_showcase_tables.py",
+        "k1a2b3c4d5e6_remove_publish_at_from_phase5_content.py",
     ]

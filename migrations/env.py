@@ -20,6 +20,30 @@ from modules.auth.infrastructure.database.session_model import (  # noqa: E402
     SessionModel,  # noqa: F401
 )
 from modules.auth.infrastructure.database.user_model import UserModel  # noqa: E402, F401
+from modules.blog.infrastructure.database.blog_category_model import (  # noqa: E402
+    BlogCategoryModel,  # noqa: F401
+)
+from modules.blog.infrastructure.database.blog_join_models import (  # noqa: E402
+    BlogPostRelatedPostModel,  # noqa: F401
+    BlogPostTagModel,  # noqa: F401
+    BlogPostTechnologyModel,  # noqa: F401
+)
+from modules.blog.infrastructure.database.blog_post_model import (  # noqa: E402
+    BlogPostModel,  # noqa: F401
+)
+from modules.blog.infrastructure.database.blog_tag_model import (  # noqa: E402
+    BlogTagModel,  # noqa: F401
+)
+from modules.ai.infrastructure.database.ai_showcase_models import (  # noqa: E402
+    AiShowcaseEntryModel,  # noqa: F401
+    AiShowcaseEntryTechnologyModel,  # noqa: F401
+    AiShowcaseRelatedEntryModel,  # noqa: F401
+)
+from modules.architecture.infrastructure.database.architecture_models import (  # noqa: E402
+    ArchitectureEntryModel,  # noqa: F401
+    ArchitectureEntryTechnologyModel,  # noqa: F401
+    ArchitectureRelatedEntryModel,  # noqa: F401
+)
 from modules.certifications.infrastructure.database.certification_model import (  # noqa: E402
     CertificationModel,  # noqa: F401
 )
