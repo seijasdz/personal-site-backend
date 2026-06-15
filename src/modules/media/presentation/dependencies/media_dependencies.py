@@ -1,0 +1,30 @@
+from typing import Annotated
+
+from fastapi import Depends
+
+from infra.bootstrap.media import (
+    build_get_media_use_case,
+    build_upload_media_use_case,
+    ensure_storage_provider_initialized,
+)
+from infra.storage.minio_storage_provider import MinioStorageProvider
+from modules.media.application.use_cases.get_media_use_case import GetMediaUseCase
+from modules.media.application.use_cases.upload_media_use_case import UploadMediaUseCase
+
+
+async def get_upload_media_use_case(
+    _storage_provider: Annotated[
+        MinioStorageProvider,
+        Depends(ensure_storage_provider_initialized),
+    ],
+) -> UploadMediaUseCase:
+    return build_upload_media_use_case()
+
+
+async def get_get_media_use_case(
+    _storage_provider: Annotated[
+        MinioStorageProvider,
+        Depends(ensure_storage_provider_initialized),
+    ],
+) -> GetMediaUseCase:
+    return build_get_media_use_case()

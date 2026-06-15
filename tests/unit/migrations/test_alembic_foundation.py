@@ -24,16 +24,18 @@ def test_migrations_script_template_exists() -> None:
     assert (PROJECT_ROOT / "migrations" / "script.py.mako").is_file()
 
 
-def test_versions_directory_contains_identity_migration() -> None:
+def test_versions_directory_contains_identity_and_media_migrations() -> None:
     versions_dir = PROJECT_ROOT / "migrations" / "versions"
 
     assert versions_dir.is_dir()
 
-    migration_files = [
-        path
+    migration_files = sorted(
+        path.name
         for path in versions_dir.iterdir()
         if path.suffix == ".py" and path.name != "__init__.py"
-    ]
+    )
 
-    assert len(migration_files) == 1
-    assert migration_files[0].name == "7f3a2b1c9d04_identity_tables.py"
+    assert migration_files == [
+        "7f3a2b1c9d04_identity_tables.py",
+        "b2c4d6e8f0a1_media_assets_table.py",
+    ]

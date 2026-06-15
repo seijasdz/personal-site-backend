@@ -14,6 +14,12 @@ from core.config.security import (
     validate_jwt_key_path,
     validate_token_ttl_seconds,
 )
+from core.config.storage import (
+    validate_storage_access_key,
+    validate_storage_bucket,
+    validate_storage_endpoint,
+    validate_storage_secret_key,
+)
 from core.config.taskiq import validate_taskiq_broker_url
 
 # settings.py lives at src/core/config/settings.py — parents[3] is the project root.
@@ -42,6 +48,12 @@ class Settings(BaseSettings):
     jwt_refresh_token_ttl_seconds: int = Field(default=604_800)
     jwt_issuer: str = Field(default="cmd-portfolio-backend")
     jwt_audience: str = Field(default="cmd-portfolio-api")
+    storage_endpoint: str
+    storage_bucket: str
+    storage_access_key: str
+    storage_secret_key: SecretStr
+    storage_region: str = Field(default="us-east-1")
+    storage_use_ssl: bool = Field(default=False)
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -83,6 +95,26 @@ class Settings(BaseSettings):
             value,
             field_name="JWT_REFRESH_TOKEN_TTL_SECONDS",
         )
+
+    @field_validator("storage_endpoint", mode="before")
+    @classmethod
+    def validate_storage_endpoint_field(cls, value: object) -> str:
+        return validate_storage_endpoint(value)
+
+    @field_validator("storage_bucket", mode="before")
+    @classmethod
+    def validate_storage_bucket_field(cls, value: object) -> str:
+        return validate_storage_bucket(value)
+
+    @field_validator("storage_access_key", mode="before")
+    @classmethod
+    def validate_storage_access_key_field(cls, value: object) -> str:
+        return validate_storage_access_key(value)
+
+    @field_validator("storage_secret_key", mode="before")
+    @classmethod
+    def validate_storage_secret_key_field(cls, value: object) -> SecretStr:
+        return validate_storage_secret_key(value)
 
     @model_validator(mode="after")
     def validate_jwt_key_material(self) -> Self:

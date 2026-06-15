@@ -20,6 +20,9 @@ from modules.auth.infrastructure.database.session_model import (  # noqa: E402
     SessionModel,  # noqa: F401
 )
 from modules.auth.infrastructure.database.user_model import UserModel  # noqa: E402, F401
+from modules.media.infrastructure.database.media_asset_model import (  # noqa: E402
+    MediaAssetModel,  # noqa: F401
+)
 
 target_metadata = Base.metadata
 

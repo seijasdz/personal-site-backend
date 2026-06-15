@@ -1,0 +1,57 @@
+from uuid import uuid4
+
+import pytest
+
+from modules.auth.application.exceptions.authorization_errors import (
+    InsufficientRoleError,
+)
+from modules.auth.domain.enums.user_role import UserRole
+from modules.auth.presentation.models.current_user import CurrentUser
+from modules.media.presentation.dependencies.authorization import (
+    APPROVED_MEDIA_ROLES,
+    require_media_access,
+)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "role",
+    [UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.EDITOR],
+)
+async def test_require_media_access_allows_approved_roles(role: UserRole) -> None:
+    user = CurrentUser(
+        id=uuid4(),
+        email="user@example.com",
+        display_name="User",
+        role=role,
+        is_active=True,
+    )
+
+    result = await require_media_access(current_user=user)
+
+    assert result == user
+
+
+@pytest.mark.asyncio
+async def test_require_media_access_denies_unapproved_role(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    user = CurrentUser(
+        id=uuid4(),
+        email="editor@example.com",
+        display_name="Editor User",
+        role=UserRole.EDITOR,
+        is_active=True,
+    )
+    monkeypatch.setattr(
+        "modules.media.presentation.dependencies.authorization.APPROVED_MEDIA_ROLES",
+        frozenset({UserRole.ADMIN}),
+    )
+
+    with pytest.raises(InsufficientRoleError, match="not authorized for media"):
+        await require_media_access(current_user=user)
+
+    monkeypatch.setattr(
+        "modules.media.presentation.dependencies.authorization.APPROVED_MEDIA_ROLES",
+        APPROVED_MEDIA_ROLES,
+    )
