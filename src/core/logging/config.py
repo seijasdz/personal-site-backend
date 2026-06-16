@@ -28,6 +28,19 @@ def _build_shared_processors(
         event_dict["app_env"] = settings.app_env.value
         return event_dict
 
+    def add_request_context_fields(
+        logger: structlog.types.WrappedLogger,
+        method_name: str,
+        event_dict: structlog.types.EventDict,
+    ) -> structlog.types.EventDict:
+        from core.logging.request_context import get_request_context
+
+        context = get_request_context()
+        if context is not None:
+            event_dict["request_id"] = context.request_id
+            event_dict["correlation_id"] = context.correlation_id
+        return event_dict
+
     return [
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_log_level,
@@ -36,6 +49,7 @@ def _build_shared_processors(
         structlog.processors.StackInfoRenderer(),
         structlog.processors.format_exc_info,
         add_application_context,
+        add_request_context_fields,
     ]
 
 

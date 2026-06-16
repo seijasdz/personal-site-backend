@@ -20,6 +20,7 @@ from core.config.storage import (
     validate_storage_endpoint,
     validate_storage_secret_key,
 )
+from core.config.observability import validate_observability_header
 from core.config.taskiq import validate_taskiq_broker_url
 
 # settings.py lives at src/core/config/settings.py — parents[3] is the project root.
@@ -54,6 +55,25 @@ class Settings(BaseSettings):
     storage_secret_key: SecretStr
     storage_region: str = Field(default="us-east-1")
     storage_use_ssl: bool = Field(default=False)
+    observability_disabled: bool = Field(default=False)
+    error_tracking_enabled: bool = Field(default=False)
+    analytics_enabled: bool = Field(default=False)
+    performance_monitoring_enabled: bool = Field(default=False)
+    request_id_header: str = Field(default="X-Request-ID")
+    correlation_id_header: str = Field(default="X-Correlation-ID")
+
+    @field_validator("request_id_header", mode="before")
+    @classmethod
+    def validate_request_id_header_field(cls, value: object) -> str:
+        return validate_observability_header(value, field_name="REQUEST_ID_HEADER")
+
+    @field_validator("correlation_id_header", mode="before")
+    @classmethod
+    def validate_correlation_id_header_field(cls, value: object) -> str:
+        return validate_observability_header(
+            value,
+            field_name="CORRELATION_ID_HEADER",
+        )
 
     @field_validator("database_url", mode="before")
     @classmethod

@@ -1,5 +1,12 @@
 from fastapi import FastAPI
 
+from core.config import load_settings
+from infra.bootstrap.observability import (
+    bootstrap_observability,
+    get_observability_coordinator,
+    get_performance_monitor_port,
+    is_observability_middleware_enabled,
+)
 from modules.ai.presentation.exception_handlers import (
     register_ai_showcase_exception_handlers,
 )
@@ -61,6 +68,11 @@ from modules.media.presentation.exception_handlers import (
 from modules.media.presentation.routers.admin_media_router import (
     router as admin_media_router,
 )
+from modules.observability.infrastructure.middleware.request_middleware import (
+    ExceptionReportingMiddleware,
+    RequestContextMiddleware,
+    RequestLoggingMiddleware,
+)
 from modules.projects.presentation.exception_handlers import (
     register_project_exception_handlers,
 )
@@ -92,7 +104,20 @@ from presentation.health.router import router as health_router
 
 
 def create_app() -> FastAPI:
+    settings = load_settings()
+    bootstrap_observability(settings)
     app = FastAPI(title="CMD Portfolio Backend")
+    if is_observability_middleware_enabled(settings):
+        observability = get_observability_coordinator()
+        app.add_middleware(
+            ExceptionReportingMiddleware,
+            observability=observability,
+        )
+        app.add_middleware(
+            RequestLoggingMiddleware,
+            performance_monitor=get_performance_monitor_port(),
+        )
+    app.add_middleware(RequestContextMiddleware, settings=settings)
     register_auth_exception_handlers(app)
     register_media_exception_handlers(app)
     register_technology_exception_handlers(app)

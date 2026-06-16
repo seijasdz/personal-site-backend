@@ -3,6 +3,7 @@ from typing import cast
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from infra.bootstrap.observability import get_performance_monitor_port
 from infra.database.session import create_session_factory
 from infra.database.unit_of_work import create_unit_of_work
 from modules.search.application.use_cases.get_related_ai_showcase_entries_use_case import (  # noqa: E501
@@ -161,6 +162,7 @@ def build_search_content_use_case() -> SearchContentUseCase:
     return SearchContentUseCase(
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_search_repository_factory(),
+        performance_monitor=get_performance_monitor_port(),
     )
 
 
@@ -247,6 +249,7 @@ def build_get_related_projects_use_case() -> GetRelatedProjectsUseCase:
     return GetRelatedProjectsUseCase(
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_project_discovery_repository_factory(),
+        performance_monitor=get_performance_monitor_port(),
     )
 
 

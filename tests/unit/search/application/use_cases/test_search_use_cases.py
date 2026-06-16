@@ -1,7 +1,7 @@
-from datetime import UTC, datetime
-from uuid import uuid4
+from datetime import datetime
 
 import pytest
+from tests.helpers.observability import FakePerformanceMonitor
 
 from core.database.pagination import PaginatedResult
 from core.security.clock import Clock
@@ -81,6 +81,7 @@ async def test_search_content_use_case_returns_empty_results() -> None:
     use_case = SearchContentUseCase(
         unit_of_work_factory=lambda: FakeUnitOfWork(repository),
         repository_factory=lambda _session: repository,
+        performance_monitor=FakePerformanceMonitor(),
     )
 
     result = await use_case.execute(SearchContentQuery(query="   "))
@@ -113,6 +114,7 @@ async def test_search_content_use_case_applies_content_type_filter() -> None:
     use_case = SearchContentUseCase(
         unit_of_work_factory=lambda: FakeUnitOfWork(repository),
         repository_factory=lambda _session: repository,
+        performance_monitor=FakePerformanceMonitor(),
     )
 
     await use_case.execute(

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 import pytest
+from tests.helpers.observability import FakePerformanceMonitor
 
 from core.uuid7 import uuid7
 from modules.search.application.exceptions.search_application_errors import (
@@ -15,7 +16,9 @@ from modules.search.application.use_cases.get_related_projects_use_case import (
 )
 from modules.search.domain.enums.search_content_type import SearchContentType
 from modules.search.domain.read_models.discovery_candidate import DiscoveryCandidate
-from modules.search.domain.read_models.related_content_result import RelatedContentResult
+from modules.search.domain.read_models.related_content_result import (
+    RelatedContentResult,
+)
 
 
 class FakeProjectDiscoveryRepository:
@@ -73,6 +76,7 @@ async def test_get_related_projects_returns_manual_relationships() -> None:
         unit_of_work_factory=lambda: FakeUnitOfWork(repository),
         repository_factory=lambda _session: repository,
         clock=FixedClock(),
+        performance_monitor=FakePerformanceMonitor(),
     )
 
     result = await use_case.execute(GetRelatedProjectsQuery(project_id=project_id))
@@ -100,6 +104,7 @@ async def test_get_related_projects_falls_back_to_similar_candidates() -> None:
         unit_of_work_factory=lambda: FakeUnitOfWork(repository),
         repository_factory=lambda _session: repository,
         clock=FixedClock(),
+        performance_monitor=FakePerformanceMonitor(),
     )
 
     result = await use_case.execute(GetRelatedProjectsQuery(project_id=project_id))

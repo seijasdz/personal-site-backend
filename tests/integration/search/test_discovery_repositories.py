@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
+from tests.helpers.observability import FakePerformanceMonitor
 from tests.unit.projects.conftest import ProjectFactory
 
 from core.uuid7 import uuid7
@@ -158,7 +159,10 @@ async def test_get_related_projects_use_case_excludes_archived_manual(db_engine)
 
     use_case = GetRelatedProjectsUseCase(
         unit_of_work_factory=lambda: _SessionUnitOfWork(session_factory),
-        repository_factory=lambda session: SqlAlchemyProjectDiscoveryRepository(session),
+        repository_factory=lambda session: SqlAlchemyProjectDiscoveryRepository(  # noqa: E501
+            session
+        ),
+        performance_monitor=FakePerformanceMonitor(),
     )
     result = await use_case.execute(GetRelatedProjectsQuery(project_id=source_id))
 
