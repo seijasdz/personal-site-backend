@@ -50,6 +50,10 @@ from modules.certifications.infrastructure.database.certification_model import (
 from modules.certifications.infrastructure.database.certification_technology_model import (  # noqa: E402
     CertificationTechnologyModel,  # noqa: F401
 )
+from modules.configuration.infrastructure.database.configuration_models import (  # noqa: E402
+    HomeConfigModel,  # noqa: F401
+    SiteSettingsModel,  # noqa: F401
+)
 from modules.projects.infrastructure.database.project_join_models import (  # noqa: E402
     ProjectRelatedProjectModel,  # noqa: F401
     ProjectTechnologyModel,  # noqa: F401

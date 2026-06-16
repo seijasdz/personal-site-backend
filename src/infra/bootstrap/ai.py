@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from functools import lru_cache
 from typing import cast
 
@@ -141,4 +142,59 @@ def build_list_ai_showcase_entries_use_case() -> ListAiShowcaseEntriesUseCase:
     return ListAiShowcaseEntriesUseCase(
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_ai_showcase_entry_repository_factory(),
+    )
+
+
+def build_public_ai_showcase_entry_read_repository(session: AsyncSession):
+    from modules.ai.infrastructure.repositories.sqlalchemy_public_ai_showcase_entry_read_repository import (  # noqa: E501
+        SqlAlchemyPublicAiShowcaseEntryReadRepository,
+    )
+
+    return SqlAlchemyPublicAiShowcaseEntryReadRepository(session)
+
+
+def _public_ai_showcase_entry_read_repository_factory():
+    from modules.ai.domain.repositories.public_ai_showcase_entry_read_repository import (  # noqa: E501
+        PublicAiShowcaseEntryReadRepository,
+    )
+
+    return cast(
+        Callable[[object], PublicAiShowcaseEntryReadRepository],
+        build_public_ai_showcase_entry_read_repository,
+    )
+
+
+def build_list_public_ai_showcase_entries_use_case():
+    from modules.ai.application.use_cases.public_ai_showcase_entry_use_cases import (
+        ListPublicAiShowcaseEntriesUseCase,
+    )
+
+    session_factory = get_session_factory()
+    return ListPublicAiShowcaseEntriesUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_ai_showcase_entry_read_repository_factory(),
+    )
+
+
+def build_get_public_ai_showcase_entry_by_slug_use_case():
+    from modules.ai.application.use_cases.public_ai_showcase_entry_use_cases import (
+        GetPublicAiShowcaseEntryBySlugUseCase,
+    )
+
+    session_factory = get_session_factory()
+    return GetPublicAiShowcaseEntryBySlugUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_ai_showcase_entry_read_repository_factory(),
+    )
+
+
+def build_get_public_related_ai_showcase_entries_use_case():
+    from infra.bootstrap.search import build_get_related_ai_showcase_entries_use_case
+    from modules.ai.application.use_cases.get_public_related_ai_showcase_entries_use_case import (  # noqa: E501
+        GetPublicRelatedAiShowcaseEntriesUseCase,
+    )
+
+    return GetPublicRelatedAiShowcaseEntriesUseCase(
+        get_public_entry_by_slug_use_case=build_get_public_ai_showcase_entry_by_slug_use_case(),
+        get_related_entries_use_case=build_get_related_ai_showcase_entries_use_case(),
     )

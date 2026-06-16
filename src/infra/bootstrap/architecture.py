@@ -142,3 +142,61 @@ def build_list_architecture_entries_use_case() -> ListArchitectureEntriesUseCase
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_architecture_entry_repository_factory(),
     )
+
+
+def build_public_architecture_entry_read_repository(session: AsyncSession):
+    from modules.architecture.infrastructure.repositories.sqlalchemy_public_architecture_entry_read_repository import (  # noqa: E501
+        SqlAlchemyPublicArchitectureEntryReadRepository,
+    )
+
+    return SqlAlchemyPublicArchitectureEntryReadRepository(session)
+
+
+def _public_architecture_entry_read_repository_factory():
+    from collections.abc import Callable
+    from typing import cast
+
+    from modules.architecture.domain.repositories.public_architecture_entry_read_repository import (  # noqa: E501
+        PublicArchitectureEntryReadRepository,
+    )
+
+    return cast(
+        Callable[[object], PublicArchitectureEntryReadRepository],
+        build_public_architecture_entry_read_repository,
+    )
+
+
+def build_list_public_architecture_entries_use_case():
+    from modules.architecture.application.use_cases.public_architecture_entry_use_cases import (  # noqa: E501
+        ListPublicArchitectureEntriesUseCase,
+    )
+
+    session_factory = get_session_factory()
+    return ListPublicArchitectureEntriesUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_architecture_entry_read_repository_factory(),
+    )
+
+
+def build_get_public_architecture_entry_by_slug_use_case():
+    from modules.architecture.application.use_cases.public_architecture_entry_use_cases import (  # noqa: E501
+        GetPublicArchitectureEntryBySlugUseCase,
+    )
+
+    session_factory = get_session_factory()
+    return GetPublicArchitectureEntryBySlugUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_architecture_entry_read_repository_factory(),
+    )
+
+
+def build_get_public_related_architecture_entries_use_case():
+    from infra.bootstrap.search import build_get_related_architecture_entries_use_case
+    from modules.architecture.application.use_cases.get_public_related_architecture_entries_use_case import (  # noqa: E501
+        GetPublicRelatedArchitectureEntriesUseCase,
+    )
+
+    return GetPublicRelatedArchitectureEntriesUseCase(
+        get_public_entry_by_slug_use_case=build_get_public_architecture_entry_by_slug_use_case(),
+        get_related_entries_use_case=build_get_related_architecture_entries_use_case(),
+    )

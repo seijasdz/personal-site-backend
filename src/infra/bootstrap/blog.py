@@ -285,3 +285,61 @@ def build_list_blog_posts_use_case() -> ListBlogPostsUseCase:
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_blog_post_repository_factory(),
     )
+
+
+def build_public_blog_post_read_repository(session: AsyncSession):
+    from modules.blog.infrastructure.repositories.sqlalchemy_public_blog_post_read_repository import (  # noqa: E501
+        SqlAlchemyPublicBlogPostReadRepository,
+    )
+
+    return SqlAlchemyPublicBlogPostReadRepository(session)
+
+
+def _public_blog_post_read_repository_factory():
+    from collections.abc import Callable
+    from typing import cast
+
+    from modules.blog.domain.repositories.public_blog_post_read_repository import (
+        PublicBlogPostReadRepository,
+    )
+
+    return cast(
+        Callable[[object], PublicBlogPostReadRepository],
+        build_public_blog_post_read_repository,
+    )
+
+
+def build_list_public_blog_posts_use_case():
+    from modules.blog.application.use_cases.public_blog_post_use_cases import (
+        ListPublicBlogPostsUseCase,
+    )
+
+    session_factory = get_session_factory()
+    return ListPublicBlogPostsUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_blog_post_read_repository_factory(),
+    )
+
+
+def build_get_public_blog_post_by_slug_use_case():
+    from modules.blog.application.use_cases.public_blog_post_use_cases import (
+        GetPublicBlogPostBySlugUseCase,
+    )
+
+    session_factory = get_session_factory()
+    return GetPublicBlogPostBySlugUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_blog_post_read_repository_factory(),
+    )
+
+
+def build_get_public_related_blog_posts_use_case():
+    from infra.bootstrap.search import build_get_related_blog_posts_use_case
+    from modules.blog.application.use_cases.get_public_related_blog_posts_use_case import (  # noqa: E501
+        GetPublicRelatedBlogPostsUseCase,
+    )
+
+    return GetPublicRelatedBlogPostsUseCase(
+        get_public_blog_post_by_slug_use_case=build_get_public_blog_post_by_slug_use_case(),
+        get_related_blog_posts_use_case=build_get_related_blog_posts_use_case(),
+    )

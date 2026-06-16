@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from functools import lru_cache
 from typing import cast
 
@@ -127,4 +128,59 @@ def build_list_projects_use_case() -> ListProjectsUseCase:
     return ListProjectsUseCase(
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_project_repository_factory(),
+    )
+
+
+def build_public_project_read_repository(session: AsyncSession):
+    from modules.projects.infrastructure.repositories.sqlalchemy_public_project_read_repository import (  # noqa: E501
+        SqlAlchemyPublicProjectReadRepository,
+    )
+
+    return SqlAlchemyPublicProjectReadRepository(session)
+
+
+def _public_project_read_repository_factory():
+    from modules.projects.domain.repositories.public_project_read_repository import (
+        PublicProjectReadRepository,
+    )
+
+    return cast(
+        Callable[[object], PublicProjectReadRepository],
+        build_public_project_read_repository,
+    )
+
+
+def build_list_public_projects_use_case():
+    from modules.projects.application.use_cases.public_project_use_cases import (
+        ListPublicProjectsUseCase,
+    )
+
+    session_factory = get_session_factory()
+    return ListPublicProjectsUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_project_read_repository_factory(),
+    )
+
+
+def build_get_public_project_by_slug_use_case():
+    from modules.projects.application.use_cases.public_project_use_cases import (
+        GetPublicProjectBySlugUseCase,
+    )
+
+    session_factory = get_session_factory()
+    return GetPublicProjectBySlugUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_project_read_repository_factory(),
+    )
+
+
+def build_get_public_related_projects_use_case():
+    from infra.bootstrap.search import build_get_related_projects_use_case
+    from modules.projects.application.use_cases.get_public_related_projects_use_case import (  # noqa: E501
+        GetPublicRelatedProjectsUseCase,
+    )
+
+    return GetPublicRelatedProjectsUseCase(
+        get_public_project_by_slug_use_case=build_get_public_project_by_slug_use_case(),
+        get_related_projects_use_case=build_get_related_projects_use_case(),
     )
