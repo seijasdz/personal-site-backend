@@ -27,6 +27,7 @@ class ArchitectureEntryResult:
     content: str
     publication_status: PublicationStatus
     is_featured: bool
+    publish_at: datetime | None
     seo_meta: SeoMeta
     cover_media_id: UUID | None
     technologies: list[ArchitectureTechnologyResult]

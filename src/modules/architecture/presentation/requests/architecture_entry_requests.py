@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -28,6 +29,7 @@ class CreateArchitectureEntryRequest(BaseModel):
     content: str = Field(min_length=1)
     slug: str | None = Field(default=None, max_length=255)
     seo_meta: SeoMetaRequest | None = None
+    publish_at: datetime | None = None
     cover_media_id: UUID | None = None
     technologies: list[ArchitectureTechnologyRequest] = Field(default_factory=list)
     related_entries: list[ArchitectureRelatedEntryRequest] = Field(
@@ -47,6 +49,7 @@ class UpdateArchitectureEntryRequest(BaseModel):
     is_featured: bool
     slug: str | None = Field(default=None, max_length=255)
     seo_meta: SeoMetaRequest | None = None
+    publish_at: datetime | None = None
     cover_media_id: UUID | None = None
     technologies: list[ArchitectureTechnologyRequest] = Field(default_factory=list)
     related_entries: list[ArchitectureRelatedEntryRequest] = Field(

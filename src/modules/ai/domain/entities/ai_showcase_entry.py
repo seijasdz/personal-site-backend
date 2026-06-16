@@ -31,6 +31,7 @@ class AiShowcaseEntry:
         content: str,
         publication_status: PublicationStatus,
         is_featured: bool,
+        publish_at: datetime | None,
         seo_meta: SeoMeta,
         cover_media_id: UUID | None,
         technologies: list[AiShowcaseTechnologyLink],
@@ -48,6 +49,7 @@ class AiShowcaseEntry:
         self._content = _normalize_required_text(content, "content")
         self._publication_status = publication_status
         self._is_featured = is_featured
+        self._publish_at = publish_at
         self._seo_meta = seo_meta
         self._cover_media_id = cover_media_id
         self._technologies = _normalize_technologies(technologies)
@@ -71,10 +73,14 @@ class AiShowcaseEntry:
         created_by: UUID,
         created_at: datetime,
         seo_meta: SeoMeta | None = None,
+        publish_at: datetime | None = None,
         cover_media_id: UUID | None = None,
         technologies: list[AiShowcaseTechnologyLink] | None = None,
         related_entries: list[AiShowcaseRelatedEntryLink] | None = None,
     ) -> AiShowcaseEntry:
+        if publish_at is not None:
+            _validate_publish_at(publish_at, reference_time=created_at)
+
         return cls(
             id=id,
             title=title,
@@ -83,6 +89,7 @@ class AiShowcaseEntry:
             content=content,
             publication_status=PublicationStatus.DRAFT,
             is_featured=False,
+            publish_at=publish_at,
             seo_meta=seo_meta or SeoMeta(),
             cover_media_id=cover_media_id,
             technologies=technologies or [],
@@ -121,6 +128,10 @@ class AiShowcaseEntry:
     @property
     def is_featured(self) -> bool:
         return self._is_featured
+
+    @property
+    def publish_at(self) -> datetime | None:
+        return self._publish_at
 
     @property
     def seo_meta(self) -> SeoMeta:
@@ -173,6 +184,7 @@ class AiShowcaseEntry:
         updated_by: UUID,
         updated_at: datetime,
         seo_meta: SeoMeta,
+        publish_at: datetime | None = None,
         cover_media_id: UUID | None = None,
         technologies: list[AiShowcaseTechnologyLink] | None = None,
         related_entries: list[AiShowcaseRelatedEntryLink] | None = None,
@@ -181,6 +193,9 @@ class AiShowcaseEntry:
             raise AiShowcaseEntryAlreadyDeletedError(
                 "Deleted AI showcase entries cannot be updated."
             )
+
+        if publish_at is not None:
+            _validate_publish_at(publish_at, reference_time=updated_at)
 
         next_status = self._publication_status
         if next_status == PublicationStatus.PUBLISHED:
@@ -193,6 +208,7 @@ class AiShowcaseEntry:
         self._summary = _normalize_required_text(summary, "summary")
         self._content = _normalize_required_text(content, "content")
         self._is_featured = is_featured
+        self._publish_at = publish_at
         self._seo_meta = seo_meta
         self._cover_media_id = cover_media_id
         self._technologies = _normalize_technologies(technologies or [])
@@ -307,3 +323,8 @@ def _validate_featured_state(
         raise InvalidAiShowcaseEntryError(
             "Featured AI showcase entries must already be published."
         )
+
+
+def _validate_publish_at(publish_at: datetime, *, reference_time: datetime) -> None:
+    if publish_at <= reference_time:
+        raise InvalidAiShowcaseEntryError("publish_at must be in the future.")

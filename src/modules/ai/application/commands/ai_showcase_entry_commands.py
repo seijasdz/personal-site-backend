@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 from shared.value_objects.seo_meta import SeoMeta
@@ -24,6 +25,7 @@ class CreateAiShowcaseEntryCommand:
     actor_id: UUID
     slug: str | None = None
     seo_meta: SeoMeta | None = None
+    publish_at: datetime | None = None
     cover_media_id: UUID | None = None
     technologies: list[AiShowcaseTechnologyCommand] | None = None
     related_entries: list[AiShowcaseRelatedEntryCommand] | None = None
@@ -39,6 +41,7 @@ class UpdateAiShowcaseEntryCommand:
     actor_id: UUID
     slug: str | None = None
     seo_meta: SeoMeta | None = None
+    publish_at: datetime | None = None
     cover_media_id: UUID | None = None
     technologies: list[AiShowcaseTechnologyCommand] | None = None
     related_entries: list[AiShowcaseRelatedEntryCommand] | None = None

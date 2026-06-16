@@ -35,6 +35,7 @@ class ArchitectureEntryMapper:
             content=model.content,
             publication_status=model.publication_status,
             is_featured=model.is_featured,
+            publish_at=model.publish_at,
             seo_meta=SeoMeta(
                 title=seo_meta_data.get("title", ""),
                 description=seo_meta_data.get("description", ""),
@@ -73,6 +74,7 @@ class ArchitectureEntryMapper:
             content=entity.content,
             publication_status=entity.publication_status,
             is_featured=entity.is_featured,
+            publish_at=entity.publish_at,
             seo_meta=_seo_meta_to_dict(entity.seo_meta),
             cover_media_id=entity.cover_media_id,
             created_by=entity.created_by,
@@ -92,6 +94,7 @@ class ArchitectureEntryMapper:
         model.content = entity.content
         model.publication_status = entity.publication_status
         model.is_featured = entity.is_featured
+        model.publish_at = entity.publish_at
         model.seo_meta = _seo_meta_to_dict(entity.seo_meta)
         model.cover_media_id = entity.cover_media_id
         model.updated_by = entity.updated_by

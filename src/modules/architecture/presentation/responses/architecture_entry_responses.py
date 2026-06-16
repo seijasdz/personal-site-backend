@@ -31,6 +31,7 @@ class ArchitectureEntryResponse(BaseModel):
     content: str
     publication_status: PublicationStatus
     is_featured: bool
+    publish_at: datetime | None
     seo_meta: SeoMetaResponse
     cover_media_id: UUID | None
     technologies: list[ArchitectureTechnologyResponse]

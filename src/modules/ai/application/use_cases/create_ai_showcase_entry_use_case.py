@@ -100,6 +100,7 @@ class CreateAiShowcaseEntryUseCase:
                     seo_meta=AiShowcaseApplicationMapper.resolve_seo_meta(
                         command.seo_meta
                     ),
+                    publish_at=command.publish_at,
                     cover_media_id=command.cover_media_id,
                     technologies=AiShowcaseApplicationMapper.to_technology_links(
                         command.technologies

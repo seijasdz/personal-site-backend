@@ -106,6 +106,7 @@ class UpdateArchitectureEntryUseCase:
                     seo_meta=ArchitectureApplicationMapper.resolve_seo_meta(
                         command.seo_meta
                     ),
+                    publish_at=command.publish_at,
                     cover_media_id=command.cover_media_id,
                     technologies=ArchitectureApplicationMapper.to_technology_links(
                         command.technologies

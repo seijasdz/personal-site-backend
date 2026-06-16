@@ -68,6 +68,7 @@ class Settings(BaseSettings):
     embedding_provider: str | None = Field(default=None)
     vector_store_provider: str | None = Field(default=None)
     evaluation_provider: str | None = Field(default=None)
+    background_jobs_enabled: bool = Field(default=False)
 
     @field_validator("ai_mode", mode="before")
     @classmethod

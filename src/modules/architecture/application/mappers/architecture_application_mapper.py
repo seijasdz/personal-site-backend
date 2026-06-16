@@ -32,6 +32,7 @@ class ArchitectureApplicationMapper:
             content=architecture_entry.content,
             publication_status=architecture_entry.publication_status,
             is_featured=architecture_entry.is_featured,
+            publish_at=architecture_entry.publish_at,
             seo_meta=architecture_entry.seo_meta,
             cover_media_id=architecture_entry.cover_media_id,
             technologies=[

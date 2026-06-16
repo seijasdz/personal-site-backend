@@ -25,6 +25,7 @@ class AiShowcaseEntryModel(Base):
     __tablename__ = "ai_showcase_entries"
     __table_args__ = (
         Index("ix_ai_showcase_entries_publication_status", "publication_status"),
+        Index("ix_ai_showcase_entries_publish_at", "publish_at"),
         Index("ix_ai_showcase_entries_is_featured", "is_featured"),
         Index("ix_ai_showcase_entries_created_at", "created_at"),
         Index(
@@ -49,6 +50,10 @@ class AiShowcaseEntryModel(Base):
         nullable=False,
     )
     is_featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    publish_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
     seo_meta: Mapped[dict] = mapped_column(JSONB, nullable=False)
     cover_media_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
     search_vector: Mapped[str | None] = mapped_column(TSVECTOR, nullable=True)

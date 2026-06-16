@@ -32,6 +32,7 @@ class AiShowcaseApplicationMapper:
             content=ai_showcase_entry.content,
             publication_status=ai_showcase_entry.publication_status,
             is_featured=ai_showcase_entry.is_featured,
+            publish_at=ai_showcase_entry.publish_at,
             seo_meta=ai_showcase_entry.seo_meta,
             cover_media_id=ai_showcase_entry.cover_media_id,
             technologies=[

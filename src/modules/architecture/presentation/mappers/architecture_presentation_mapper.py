@@ -44,6 +44,7 @@ class ArchitecturePresentationMapper:
             actor_id=actor_id,
             slug=request.slug,
             seo_meta=ArchitecturePresentationMapper._to_seo_meta(request.seo_meta),
+            publish_at=request.publish_at,
             cover_media_id=request.cover_media_id,
             technologies=[
                 ArchitectureTechnologyCommand(
@@ -77,6 +78,7 @@ class ArchitecturePresentationMapper:
             actor_id=actor_id,
             slug=request.slug,
             seo_meta=ArchitecturePresentationMapper._to_seo_meta(request.seo_meta),
+            publish_at=request.publish_at,
             cover_media_id=request.cover_media_id,
             technologies=[
                 ArchitectureTechnologyCommand(
@@ -137,6 +139,7 @@ class ArchitecturePresentationMapper:
             content=result.content,
             publication_status=result.publication_status,
             is_featured=result.is_featured,
+            publish_at=result.publish_at,
             seo_meta=SeoMetaResponse(
                 title=result.seo_meta.title,
                 description=result.seo_meta.description,
