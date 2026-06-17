@@ -71,6 +71,7 @@ class UpdateSiteSettingsUseCase:
                         site_url=command.site_url,
                         logo_media_id=command.logo_media_id,
                         site_owner_media_id=command.site_owner_media_id,
+                        owner_links=command.owner_links,
                         default_seo=command.default_seo,
                         created_at=now,
                     )
@@ -81,6 +82,7 @@ class UpdateSiteSettingsUseCase:
                         site_url=command.site_url,
                         logo_media_id=command.logo_media_id,
                         site_owner_media_id=command.site_owner_media_id,
+                        owner_links=command.owner_links,
                         default_seo=command.default_seo,
                         updated_at=now,
                     )

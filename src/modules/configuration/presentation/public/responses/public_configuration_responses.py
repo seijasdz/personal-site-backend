@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from modules.configuration.presentation.responses.configuration_responses import (
     SeoMetaResponse,
+    OwnerLinksResponse,
 )
 
 
@@ -13,4 +14,5 @@ class PublicSiteSettingsResponse(BaseModel):
     site_url: str
     logo_media_id: UUID | None
     site_owner_media_id: UUID | None
+    owner_links: OwnerLinksResponse
     default_seo: SeoMetaResponse

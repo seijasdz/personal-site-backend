@@ -3,6 +3,7 @@ from datetime import datetime
 from uuid import UUID
 
 from shared.value_objects.call_to_action import CallToAction
+from shared.value_objects.owner_links import OwnerLinks
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -14,6 +15,7 @@ class SiteSettingsResult:
     site_url: str
     logo_media_id: UUID | None
     site_owner_media_id: UUID | None
+    owner_links: OwnerLinks
     default_seo: SeoMeta
     created_at: datetime
     updated_at: datetime

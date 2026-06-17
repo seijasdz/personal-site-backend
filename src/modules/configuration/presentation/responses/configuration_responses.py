@@ -11,6 +11,15 @@ class SeoMetaResponse(BaseModel):
     og_image: str
 
 
+class OwnerLinksResponse(BaseModel):
+    facebook: str | None
+    instagram: str | None
+    x: str | None
+    github: str | None
+    linkedin: str | None
+    upwork: str | None
+
+
 class SiteSettingsResponse(BaseModel):
     site_settings_id: UUID
     site_name: str
@@ -18,6 +27,7 @@ class SiteSettingsResponse(BaseModel):
     site_url: str
     logo_media_id: UUID | None
     site_owner_media_id: UUID | None
+    owner_links: OwnerLinksResponse
     default_seo: SeoMetaResponse
     created_at: datetime
     updated_at: datetime

@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from modules.configuration.domain.constants import SITE_SETTINGS_SINGLETON_ID
 from modules.configuration.domain.entities.site_settings import SiteSettings
+from shared.value_objects.owner_links import OwnerLinks
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -14,6 +15,7 @@ class SiteSettingsFactory:
         site_url: str = "https://example.com",
         logo_media_id=None,
         site_owner_media_id=None,
+        owner_links: OwnerLinks | None = None,
         default_seo: SeoMeta | None = None,
         created_at: datetime | None = None,
     ) -> SiteSettings:
@@ -24,6 +26,7 @@ class SiteSettingsFactory:
             site_url=site_url,
             logo_media_id=logo_media_id,
             site_owner_media_id=site_owner_media_id,
+            owner_links=owner_links or OwnerLinks(),
             default_seo=default_seo or SeoMeta(title="Default SEO"),
             created_at=timestamp,
         )

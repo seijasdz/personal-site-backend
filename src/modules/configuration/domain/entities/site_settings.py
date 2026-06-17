@@ -7,6 +7,7 @@ from modules.configuration.domain.constants import SITE_SETTINGS_SINGLETON_ID
 from modules.configuration.domain.exceptions.configuration_errors import (
     InvalidSiteSettingsError,
 )
+from shared.value_objects.owner_links import OwnerLinks, normalize_owner_links
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -20,6 +21,7 @@ class SiteSettings:
         site_url: str,
         logo_media_id: UUID | None,
         site_owner_media_id: UUID | None,
+        owner_links: OwnerLinks,
         default_seo: SeoMeta,
         created_at: datetime,
         updated_at: datetime,
@@ -33,6 +35,17 @@ class SiteSettings:
         self._site_url = _normalize_required_text(site_url, "site_url")
         self._logo_media_id = logo_media_id
         self._site_owner_media_id = site_owner_media_id
+        try:
+            self._owner_links = normalize_owner_links(
+                facebook=owner_links.facebook,
+                instagram=owner_links.instagram,
+                x=owner_links.x,
+                github=owner_links.github,
+                linkedin=owner_links.linkedin,
+                upwork=owner_links.upwork,
+            )
+        except ValueError as error:
+            raise InvalidSiteSettingsError(str(error)) from error
         self._default_seo = default_seo
         self._created_at = created_at
         self._updated_at = updated_at
@@ -46,6 +59,7 @@ class SiteSettings:
         site_url: str,
         logo_media_id: UUID | None,
         site_owner_media_id: UUID | None,
+        owner_links: OwnerLinks,
         default_seo: SeoMeta,
         created_at: datetime,
     ) -> SiteSettings:
@@ -56,6 +70,7 @@ class SiteSettings:
             site_url=site_url,
             logo_media_id=logo_media_id,
             site_owner_media_id=site_owner_media_id,
+            owner_links=owner_links,
             default_seo=default_seo,
             created_at=created_at,
             updated_at=created_at,
@@ -86,6 +101,10 @@ class SiteSettings:
         return self._site_owner_media_id
 
     @property
+    def owner_links(self) -> OwnerLinks:
+        return self._owner_links
+
+    @property
     def default_seo(self) -> SeoMeta:
         return self._default_seo
 
@@ -105,6 +124,7 @@ class SiteSettings:
         site_url: str,
         logo_media_id: UUID | None,
         site_owner_media_id: UUID | None,
+        owner_links: OwnerLinks,
         default_seo: SeoMeta,
         updated_at: datetime,
     ) -> None:
@@ -116,6 +136,17 @@ class SiteSettings:
         self._site_url = _normalize_required_text(site_url, "site_url")
         self._logo_media_id = logo_media_id
         self._site_owner_media_id = site_owner_media_id
+        try:
+            self._owner_links = normalize_owner_links(
+                facebook=owner_links.facebook,
+                instagram=owner_links.instagram,
+                x=owner_links.x,
+                github=owner_links.github,
+                linkedin=owner_links.linkedin,
+                upwork=owner_links.upwork,
+            )
+        except ValueError as error:
+            raise InvalidSiteSettingsError(str(error)) from error
         self._default_seo = default_seo
         self._updated_at = updated_at
 

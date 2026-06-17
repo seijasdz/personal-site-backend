@@ -7,16 +7,19 @@ from modules.configuration.application.dto.configuration_results import (
     SiteSettingsResult,
 )
 from modules.configuration.presentation.requests.configuration_requests import (
+    OwnerLinksRequest,
     UpdateHomeConfigRequest,
     UpdateSiteSettingsRequest,
 )
 from modules.configuration.presentation.responses.configuration_responses import (
     CallToActionResponse,
     HomeConfigResponse,
+    OwnerLinksResponse,
     SeoMetaResponse,
     SiteSettingsResponse,
 )
 from shared.value_objects.call_to_action import CallToAction
+from shared.value_objects.owner_links import OwnerLinks
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -32,6 +35,7 @@ class ConfigurationPresentationMapper:
             site_url=request.site_url,
             logo_media_id=request.logo_media_id,
             site_owner_media_id=request.site_owner_media_id,
+            owner_links=_to_owner_links(request.owner_links),
             default_seo=SeoMeta(
                 title=seo_meta.title,
                 description=seo_meta.description,
@@ -64,6 +68,7 @@ class ConfigurationPresentationMapper:
             site_url=result.site_url,
             logo_media_id=result.logo_media_id,
             site_owner_media_id=result.site_owner_media_id,
+            owner_links=_to_owner_links_response(result.owner_links),
             default_seo=SeoMetaResponse(
                 title=result.default_seo.title,
                 description=result.default_seo.description,
@@ -102,4 +107,26 @@ def _to_call_to_action_response(call_to_action: CallToAction) -> CallToActionRes
         label=call_to_action.label,
         url=call_to_action.url,
         target=call_to_action.target,
+    )
+
+
+def _to_owner_links(request: OwnerLinksRequest) -> OwnerLinks:
+    return OwnerLinks(
+        facebook=request.facebook,
+        instagram=request.instagram,
+        x=request.x,
+        github=request.github,
+        linkedin=request.linkedin,
+        upwork=request.upwork,
+    )
+
+
+def _to_owner_links_response(owner_links: OwnerLinks) -> OwnerLinksResponse:
+    return OwnerLinksResponse(
+        facebook=owner_links.facebook,
+        instagram=owner_links.instagram,
+        x=owner_links.x,
+        github=owner_links.github,
+        linkedin=owner_links.linkedin,
+        upwork=owner_links.upwork,
     )

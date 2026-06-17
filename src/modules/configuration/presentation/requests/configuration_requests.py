@@ -1,8 +1,19 @@
 from uuid import UUID
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from shared.presentation.uuid_form import normalize_optional_uuid
+
+
+class OwnerLinksRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    facebook: str | None = None
+    instagram: str | None = None
+    x: str | None = None
+    github: str | None = None
+    linkedin: str | None = None
+    upwork: str | None = None
 
 
 class SeoMetaRequest(BaseModel):
@@ -18,6 +29,7 @@ class UpdateSiteSettingsRequest(BaseModel):
     site_url: str = Field(min_length=1)
     logo_media_id: UUID | None = None
     site_owner_media_id: UUID | None = None
+    owner_links: OwnerLinksRequest = Field(default_factory=OwnerLinksRequest)
     default_seo: SeoMetaRequest
 
     @field_validator("logo_media_id", mode="before")

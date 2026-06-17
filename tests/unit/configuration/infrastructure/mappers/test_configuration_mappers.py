@@ -18,6 +18,7 @@ def test_site_settings_mapper_round_trip() -> None:
 
     assert loaded.site_name == settings.site_name
     assert loaded.default_seo.title == settings.default_seo.title
+    assert loaded.owner_links.github == settings.owner_links.github
 
 
 def test_home_config_mapper_round_trip() -> None:

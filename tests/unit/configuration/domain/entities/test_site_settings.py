@@ -5,6 +5,7 @@ from tests.unit.configuration.conftest import SiteSettingsFactory
 from modules.configuration.domain.exceptions.configuration_errors import (
     InvalidSiteSettingsError,
 )
+from shared.value_objects.owner_links import OwnerLinks
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -33,9 +34,27 @@ def test_site_settings_update_persists_changes() -> None:
         site_url="https://updated.example.com",
         logo_media_id=None,
         site_owner_media_id=None,
+        owner_links=OwnerLinks(github="https://github.com/example"),
         default_seo=SeoMeta(title="Updated SEO"),
         updated_at=updated_at,
     )
 
     assert settings.site_name == "Updated Portfolio"
     assert settings.default_seo.title == "Updated SEO"
+    assert settings.owner_links.github == "https://github.com/example"
+
+
+def test_site_settings_rejects_invalid_owner_link_url() -> None:
+    settings = SiteSettingsFactory.existing()
+
+    with pytest.raises(InvalidSiteSettingsError, match="owner_links.github"):
+        settings.update(
+            site_name=settings.site_name,
+            site_description=settings.site_description,
+            site_url=settings.site_url,
+            logo_media_id=None,
+            site_owner_media_id=None,
+            owner_links=OwnerLinks(github="not-a-url"),
+            default_seo=settings.default_seo,
+            updated_at=settings.updated_at,
+        )

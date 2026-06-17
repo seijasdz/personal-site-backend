@@ -85,6 +85,7 @@ def test_update_site_settings_returns_ok(
             site_url=command.site_url,
             logo_media_id=command.logo_media_id,
             site_owner_media_id=command.site_owner_media_id,
+            owner_links=command.owner_links,
             default_seo=command.default_seo,
             created_at=updated_at,
             updated_at=updated_at,
@@ -103,6 +104,14 @@ def test_update_site_settings_returns_ok(
             "site_url": "https://example.com",
             "logo_media_id": None,
             "site_owner_media_id": None,
+            "owner_links": {
+                "facebook": None,
+                "instagram": None,
+                "x": None,
+                "github": "https://github.com/example",
+                "linkedin": None,
+                "upwork": None,
+            },
             "default_seo": {
                 "title": "SEO",
                 "description": "",

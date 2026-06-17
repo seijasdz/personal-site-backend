@@ -15,6 +15,7 @@ from modules.configuration.application.queries.configuration_queries import (
 from modules.configuration.presentation.public.dependencies.public_configuration_dependencies import (  # noqa: E501
     get_get_public_site_settings_use_case,
 )
+from shared.value_objects.owner_links import OwnerLinks
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -47,6 +48,10 @@ def test_get_public_site_settings_returns_public_response(
             site_url="https://example.com",
             logo_media_id=logo_media_id,
             site_owner_media_id=owner_media_id,
+            owner_links=OwnerLinks(
+                github="https://github.com/example",
+                linkedin="https://linkedin.com/in/example",
+            ),
             default_seo=SeoMeta(
                 title="CMD Portfolio",
                 description="Engineering portfolio",
@@ -71,6 +76,14 @@ def test_get_public_site_settings_returns_public_response(
         "site_url": "https://example.com",
         "logo_media_id": response.json()["logo_media_id"],
         "site_owner_media_id": response.json()["site_owner_media_id"],
+        "owner_links": {
+            "facebook": None,
+            "instagram": None,
+            "x": None,
+            "github": "https://github.com/example",
+            "linkedin": "https://linkedin.com/in/example",
+            "upwork": None,
+        },
         "default_seo": {
             "title": "CMD Portfolio",
             "description": "Engineering portfolio",

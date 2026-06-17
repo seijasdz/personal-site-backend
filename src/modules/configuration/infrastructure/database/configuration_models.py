@@ -19,6 +19,7 @@ class SiteSettingsModel(Base):
     site_url: Mapped[str] = mapped_column(Text, nullable=False)
     logo_media_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
     site_owner_media_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
+    owner_links: Mapped[dict] = mapped_column(JSONB, nullable=False)
     default_seo: Mapped[dict] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

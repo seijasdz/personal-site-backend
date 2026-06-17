@@ -5,6 +5,7 @@ from modules.configuration.infrastructure.database.configuration_models import (
     SiteSettingsModel,
 )
 from shared.value_objects.call_to_action import CallToAction
+from shared.value_objects.owner_links import OwnerLinks
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -19,6 +20,7 @@ class SiteSettingsMapper:
             site_url=model.site_url,
             logo_media_id=model.logo_media_id,
             site_owner_media_id=model.site_owner_media_id,
+            owner_links=OwnerLinks.from_dict(model.owner_links),
             default_seo=SeoMeta(
                 title=seo_meta_data.get("title", ""),
                 description=seo_meta_data.get("description", ""),
@@ -38,6 +40,7 @@ class SiteSettingsMapper:
             site_url=entity.site_url,
             logo_media_id=entity.logo_media_id,
             site_owner_media_id=entity.site_owner_media_id,
+            owner_links=entity.owner_links.to_dict(),
             default_seo=_seo_meta_to_dict(entity.default_seo),
             created_at=entity.created_at,
             updated_at=entity.updated_at,
@@ -50,6 +53,7 @@ class SiteSettingsMapper:
         model.site_url = entity.site_url
         model.logo_media_id = entity.logo_media_id
         model.site_owner_media_id = entity.site_owner_media_id
+        model.owner_links = entity.owner_links.to_dict()
         model.default_seo = _seo_meta_to_dict(entity.default_seo)
         model.updated_at = entity.updated_at
 

@@ -37,6 +37,7 @@ from modules.configuration.application.use_cases.update_site_settings_use_case i
 from modules.configuration.domain.entities.home_config import HomeConfig
 from modules.configuration.domain.entities.site_settings import SiteSettings
 from shared.value_objects.call_to_action import CallToAction
+from shared.value_objects.owner_links import OwnerLinks
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -142,6 +143,7 @@ async def test_update_site_settings_creates_singleton(fixed_clock: FixedClock) -
             site_url="https://example.com",
             logo_media_id=None,
             site_owner_media_id=None,
+            owner_links=OwnerLinks(),
             default_seo=SeoMeta(title="SEO"),
         )
     )
@@ -173,6 +175,7 @@ async def test_update_site_settings_publishes_referenced_media(
             site_url="https://example.com",
             logo_media_id=logo_media_id,
             site_owner_media_id=owner_media_id,
+            owner_links=OwnerLinks(),
             default_seo=SeoMeta(title="SEO"),
         )
     )
@@ -202,6 +205,7 @@ async def test_update_site_settings_rejects_missing_media(fixed_clock: FixedCloc
                 site_url="https://example.com",
                 logo_media_id=uuid4(),
                 site_owner_media_id=None,
+                owner_links=OwnerLinks(),
                 default_seo=SeoMeta(title="SEO"),
             )
         )
@@ -228,6 +232,7 @@ async def test_update_site_settings_maps_domain_validation(
                 site_url="https://example.com",
                 logo_media_id=None,
                 site_owner_media_id=None,
+                owner_links=OwnerLinks(),
                 default_seo=SeoMeta(title="SEO"),
             )
         )

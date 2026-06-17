@@ -16,6 +16,7 @@ class ConfigurationApplicationMapper:
             site_url=site_settings.site_url,
             logo_media_id=site_settings.logo_media_id,
             site_owner_media_id=site_settings.site_owner_media_id,
+            owner_links=site_settings.owner_links,
             default_seo=site_settings.default_seo,
             created_at=site_settings.created_at,
             updated_at=site_settings.updated_at,
