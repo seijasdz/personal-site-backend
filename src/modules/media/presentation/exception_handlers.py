@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from core.storage.exceptions import StorageError
 from modules.media.application.exceptions.media_application_errors import (
     DuplicateMediaError,
+    InvalidMediaOperationError,
     MediaNotFoundError,
     MediaUploadError,
 )
@@ -35,6 +36,16 @@ def register_media_exception_handlers(app) -> None:
     ) -> JSONResponse:
         return JSONResponse(
             status_code=409,
+            content={"detail": str(exc)},
+        )
+
+    @app.exception_handler(InvalidMediaOperationError)
+    async def handle_invalid_media_operation(
+        _request: Request,
+        exc: InvalidMediaOperationError,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=422,
             content={"detail": str(exc)},
         )
 

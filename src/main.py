@@ -56,6 +56,9 @@ from modules.certifications.presentation.routers.admin_certification_router impo
 from modules.configuration.presentation.exception_handlers import (
     register_configuration_exception_handlers,
 )
+from modules.configuration.presentation.public.routers.public_configuration_router import (  # noqa: E501
+    router as public_configuration_router,
+)
 from modules.configuration.presentation.routers.admin_configuration_router import (
     router as admin_configuration_router,
 )
@@ -67,6 +70,9 @@ from modules.experience.presentation.routers.admin_experience_router import (
 )
 from modules.media.presentation.exception_handlers import (
     register_media_exception_handlers,
+)
+from modules.media.presentation.public.routers.public_media_router import (
+    router as public_media_router,
 )
 from modules.media.presentation.routers.admin_media_router import (
     router as admin_media_router,
@@ -145,6 +151,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(admin_media_router, prefix="/api/v1")
+    app.include_router(public_media_router, prefix="/api/v1")
     app.include_router(admin_technology_router, prefix="/api/v1")
     app.include_router(admin_service_router, prefix="/api/v1")
     app.include_router(admin_experience_router, prefix="/api/v1")
@@ -156,6 +163,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_architecture_router, prefix="/api/v1")
     app.include_router(admin_ai_showcase_router, prefix="/api/v1")
     app.include_router(admin_configuration_router, prefix="/api/v1")
+    app.include_router(public_configuration_router, prefix="/api/v1")
     app.include_router(public_project_router, prefix="/api/v1")
     app.include_router(public_blog_post_router, prefix="/api/v1")
     app.include_router(public_architecture_router, prefix="/api/v1")

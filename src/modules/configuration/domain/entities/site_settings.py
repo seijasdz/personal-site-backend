@@ -19,6 +19,7 @@ class SiteSettings:
         site_description: str,
         site_url: str,
         logo_media_id: UUID | None,
+        site_owner_media_id: UUID | None,
         default_seo: SeoMeta,
         created_at: datetime,
         updated_at: datetime,
@@ -31,6 +32,7 @@ class SiteSettings:
         )
         self._site_url = _normalize_required_text(site_url, "site_url")
         self._logo_media_id = logo_media_id
+        self._site_owner_media_id = site_owner_media_id
         self._default_seo = default_seo
         self._created_at = created_at
         self._updated_at = updated_at
@@ -43,6 +45,7 @@ class SiteSettings:
         site_description: str,
         site_url: str,
         logo_media_id: UUID | None,
+        site_owner_media_id: UUID | None,
         default_seo: SeoMeta,
         created_at: datetime,
     ) -> SiteSettings:
@@ -52,6 +55,7 @@ class SiteSettings:
             site_description=site_description,
             site_url=site_url,
             logo_media_id=logo_media_id,
+            site_owner_media_id=site_owner_media_id,
             default_seo=default_seo,
             created_at=created_at,
             updated_at=created_at,
@@ -78,6 +82,10 @@ class SiteSettings:
         return self._logo_media_id
 
     @property
+    def site_owner_media_id(self) -> UUID | None:
+        return self._site_owner_media_id
+
+    @property
     def default_seo(self) -> SeoMeta:
         return self._default_seo
 
@@ -96,6 +104,7 @@ class SiteSettings:
         site_description: str,
         site_url: str,
         logo_media_id: UUID | None,
+        site_owner_media_id: UUID | None,
         default_seo: SeoMeta,
         updated_at: datetime,
     ) -> None:
@@ -106,6 +115,7 @@ class SiteSettings:
         )
         self._site_url = _normalize_required_text(site_url, "site_url")
         self._logo_media_id = logo_media_id
+        self._site_owner_media_id = site_owner_media_id
         self._default_seo = default_seo
         self._updated_at = updated_at
 

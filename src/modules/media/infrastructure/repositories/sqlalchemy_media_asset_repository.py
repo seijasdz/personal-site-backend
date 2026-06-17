@@ -12,6 +12,7 @@ from modules.media.domain.repositories.media_asset_repository import (
 )
 from modules.media.infrastructure.database.media_asset_model import MediaAssetModel
 from modules.media.infrastructure.mappers.media_asset_mapper import MediaAssetMapper
+from shared.domain.enums.publication_status import PublicationStatus
 
 
 class SqlAlchemyMediaAssetRepository(MediaAssetRepository):
@@ -22,6 +23,18 @@ class SqlAlchemyMediaAssetRepository(MediaAssetRepository):
         statement = select(MediaAssetModel).where(
             MediaAssetModel.id == media_id,
             MediaAssetModel.deleted_at.is_(None),
+        )
+        result = await self._session.execute(statement)
+        model = result.scalar_one_or_none()
+        if model is None:
+            return None
+        return MediaAssetMapper.to_domain(model)
+
+    async def get_published_by_id(self, media_id: UUID) -> MediaAsset | None:
+        statement = select(MediaAssetModel).where(
+            MediaAssetModel.id == media_id,
+            MediaAssetModel.deleted_at.is_(None),
+            MediaAssetModel.publication_status == PublicationStatus.PUBLISHED,
         )
         result = await self._session.execute(statement)
         model = result.scalar_one_or_none()

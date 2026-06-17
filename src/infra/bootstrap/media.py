@@ -17,11 +17,24 @@ from modules.media.application.use_cases.get_media_use_case import (
 from modules.media.application.use_cases.get_media_use_case import (
     RepositoryFactory as GetMediaRepositoryFactory,
 )
+from modules.media.application.use_cases.get_public_media_use_case import (
+    GetPublicMediaUseCase,
+)
+from modules.media.application.use_cases.get_public_media_use_case import (
+    RepositoryFactory as GetPublicMediaRepositoryFactory,
+)
 from modules.media.application.use_cases.list_media_assets_use_case import (
     ListMediaAssetsUseCase,
 )
 from modules.media.application.use_cases.list_media_assets_use_case import (
     RepositoryFactory as ListMediaRepositoryFactory,
+)
+from modules.media.application.use_cases.media_lifecycle_use_cases import (
+    ArchiveMediaUseCase,
+    PublishMediaUseCase,
+)
+from modules.media.application.use_cases.media_lifecycle_use_cases import (
+    RepositoryFactory as MediaLifecycleRepositoryFactory,
 )
 from modules.media.application.use_cases.upload_media_use_case import (
     RepositoryFactory as UploadMediaRepositoryFactory,
@@ -84,6 +97,43 @@ def build_get_media_use_case() -> GetMediaUseCase:
         storage_port=get_storage_provider(),
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=cast(GetMediaRepositoryFactory, build_media_repository),
+    )
+
+
+def build_get_public_media_use_case() -> GetPublicMediaUseCase:
+    session_factory = create_session_factory()
+
+    return GetPublicMediaUseCase(
+        storage_port=get_storage_provider(),
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=cast(
+            GetPublicMediaRepositoryFactory,
+            build_media_repository,
+        ),
+    )
+
+
+def build_publish_media_use_case() -> PublishMediaUseCase:
+    session_factory = create_session_factory()
+
+    return PublishMediaUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=cast(
+            MediaLifecycleRepositoryFactory,
+            build_media_repository,
+        ),
+    )
+
+
+def build_archive_media_use_case() -> ArchiveMediaUseCase:
+    session_factory = create_session_factory()
+
+    return ArchiveMediaUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=cast(
+            MediaLifecycleRepositoryFactory,
+            build_media_repository,
+        ),
     )
 
 

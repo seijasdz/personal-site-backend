@@ -1,8 +1,10 @@
 from datetime import UTC, datetime
 
 from tests.unit.presentation.media.conftest import (
+    FakeArchiveMediaUseCase,
     FakeGetMediaUseCase,
     FakeListMediaAssetsUseCase,
+    FakePublishMediaUseCase,
     FakeUploadMediaUseCase,
 )
 
@@ -17,9 +19,11 @@ from modules.media.application.dto.media_asset_list_results import (
     MediaAssetListItemResult,
     MediaAssetListResult,
 )
+from modules.media.application.dto.media_asset_result import MediaAssetResult
 from modules.media.application.dto.upload_media_result import UploadMediaResult
 from modules.media.application.exceptions.media_application_errors import (
     DuplicateMediaError,
+    InvalidMediaOperationError,
     MediaNotFoundError,
 )
 from modules.media.application.queries.get_media_query import GetMediaQuery
@@ -28,10 +32,13 @@ from modules.media.application.queries.list_media_assets_query import (
 )
 from modules.media.presentation.dependencies.authorization import require_media_access
 from modules.media.presentation.dependencies.media_dependencies import (
+    get_archive_media_use_case,
     get_get_media_use_case,
     get_list_media_assets_use_case,
+    get_publish_media_use_case,
     get_upload_media_use_case,
 )
+from shared.domain.enums.publication_status import PublicationStatus
 
 
 def test_admin_media_routes_are_registered(authenticated_media_client) -> None:
@@ -41,6 +48,8 @@ def test_admin_media_routes_are_registered(authenticated_media_client) -> None:
     assert "get" in paths["/api/v1/admin/media"]
     assert "post" in paths["/api/v1/admin/media"]
     assert "/api/v1/admin/media/{media_id}" in paths
+    assert "/api/v1/admin/media/{media_id}/publish" in paths
+    assert "/api/v1/admin/media/{media_id}/archive" in paths
 
 
 def test_list_media_assets_returns_paginated_response(
@@ -64,6 +73,7 @@ def test_list_media_assets_returns_paginated_response(
                     width=800,
                     height=600,
                     alt_text="Photo",
+                    publication_status=PublicationStatus.DRAFT,
                     created_at=created_at,
                 )
             ],
@@ -94,6 +104,7 @@ def test_list_media_assets_returns_paginated_response(
                 "width": 800,
                 "height": 600,
                 "alt_text": "Photo",
+                "publication_status": "draft",
                 "created_at": created_at.isoformat().replace("+00:00", "Z"),
             }
         ],
@@ -396,3 +407,101 @@ def test_get_media_returns_403_for_unauthorized_role(
     )
 
     assert response.status_code == 403
+
+
+def test_publish_media_returns_updated_response(
+    authenticated_media_app,
+    authenticated_media_client,
+) -> None:
+    media_id = uuid7()
+    created_at = datetime(2026, 1, 1, tzinfo=UTC)
+    updated_at = datetime(2026, 1, 2, tzinfo=UTC)
+    fake_use_case = FakePublishMediaUseCase()
+
+    async def execute(command):
+        assert command.media_id == media_id
+        return MediaAssetResult(
+            media_id=media_id,
+            filename="photo.png",
+            mime_type="image/png",
+            size=1024,
+            width=800,
+            height=600,
+            alt_text="Photo",
+            publication_status=PublicationStatus.PUBLISHED,
+            created_at=created_at,
+            updated_at=updated_at,
+        )
+
+    fake_use_case.execute = execute  # type: ignore[method-assign]
+    authenticated_media_app.dependency_overrides[get_publish_media_use_case] = (
+        lambda: fake_use_case
+    )
+
+    response = authenticated_media_client.post(
+        f"/api/v1/admin/media/{media_id}/publish",
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["publication_status"] == "published"
+
+
+def test_publish_media_returns_422_for_invalid_operation(
+    authenticated_media_app,
+    authenticated_media_client,
+) -> None:
+    fake_use_case = FakePublishMediaUseCase()
+
+    async def execute(_command):
+        raise InvalidMediaOperationError("Media asset is already published.")
+
+    fake_use_case.execute = execute  # type: ignore[method-assign]
+    authenticated_media_app.dependency_overrides[get_publish_media_use_case] = (
+        lambda: fake_use_case
+    )
+
+    response = authenticated_media_client.post(
+        f"/api/v1/admin/media/{uuid7()}/publish",
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_archive_media_returns_updated_response(
+    authenticated_media_app,
+    authenticated_media_client,
+) -> None:
+    media_id = uuid7()
+    created_at = datetime(2026, 1, 1, tzinfo=UTC)
+    updated_at = datetime(2026, 1, 3, tzinfo=UTC)
+    fake_use_case = FakeArchiveMediaUseCase()
+
+    async def execute(command):
+        assert command.media_id == media_id
+        return MediaAssetResult(
+            media_id=media_id,
+            filename="photo.png",
+            mime_type="image/png",
+            size=1024,
+            width=800,
+            height=600,
+            alt_text="Photo",
+            publication_status=PublicationStatus.ARCHIVED,
+            created_at=created_at,
+            updated_at=updated_at,
+        )
+
+    fake_use_case.execute = execute  # type: ignore[method-assign]
+    authenticated_media_app.dependency_overrides[get_archive_media_use_case] = (
+        lambda: fake_use_case
+    )
+
+    response = authenticated_media_client.post(
+        f"/api/v1/admin/media/{media_id}/archive",
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["publication_status"] == "archived"

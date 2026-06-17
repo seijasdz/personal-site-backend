@@ -93,6 +93,20 @@ class FakeMediaAssetExistencePort:
         return self._exists
 
 
+class FakeMediaPublicationPort:
+    def __init__(self) -> None:
+        self.published_media_ids: list = []
+
+    async def publish_referenced_media_in_session(
+        self,
+        session: object,
+        media_id,
+    ) -> None:
+        _ = session
+        if media_id is not None:
+            self.published_media_ids.append(media_id)
+
+
 @pytest.fixture
 def fixed_clock() -> FixedClock:
     return FixedClock(datetime(2026, 1, 1, tzinfo=UTC))
@@ -117,6 +131,7 @@ async def test_update_site_settings_creates_singleton(fixed_clock: FixedClock) -
         unit_of_work_factory=lambda: FakeUnitOfWork(repository),
         repository_factory=lambda _session: repository,
         media_asset_existence_port=FakeMediaAssetExistencePort(),
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 
@@ -126,6 +141,7 @@ async def test_update_site_settings_creates_singleton(fixed_clock: FixedClock) -
             site_description="Description",
             site_url="https://example.com",
             logo_media_id=None,
+            site_owner_media_id=None,
             default_seo=SeoMeta(title="SEO"),
         )
     )
@@ -135,12 +151,46 @@ async def test_update_site_settings_creates_singleton(fixed_clock: FixedClock) -
 
 
 @pytest.mark.asyncio
+async def test_update_site_settings_publishes_referenced_media(
+    fixed_clock: FixedClock,
+) -> None:
+    repository = FakeSiteSettingsRepository()
+    media_publication_port = FakeMediaPublicationPort()
+    logo_media_id = uuid4()
+    owner_media_id = uuid4()
+    use_case = UpdateSiteSettingsUseCase(
+        unit_of_work_factory=lambda: FakeUnitOfWork(repository),
+        repository_factory=lambda _session: repository,
+        media_asset_existence_port=FakeMediaAssetExistencePort(),
+        media_publication_port=media_publication_port,
+        clock=fixed_clock,
+    )
+
+    await use_case.execute(
+        UpdateSiteSettingsCommand(
+            site_name="CMD Portfolio",
+            site_description="Description",
+            site_url="https://example.com",
+            logo_media_id=logo_media_id,
+            site_owner_media_id=owner_media_id,
+            default_seo=SeoMeta(title="SEO"),
+        )
+    )
+
+    assert media_publication_port.published_media_ids == [
+        logo_media_id,
+        owner_media_id,
+    ]
+
+
+@pytest.mark.asyncio
 async def test_update_site_settings_rejects_missing_media(fixed_clock: FixedClock) -> None:
     repository = FakeSiteSettingsRepository()
     use_case = UpdateSiteSettingsUseCase(
         unit_of_work_factory=lambda: FakeUnitOfWork(repository),
         repository_factory=lambda _session: repository,
         media_asset_existence_port=FakeMediaAssetExistencePort(exists=False),
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 
@@ -151,6 +201,7 @@ async def test_update_site_settings_rejects_missing_media(fixed_clock: FixedCloc
                 site_description="Description",
                 site_url="https://example.com",
                 logo_media_id=uuid4(),
+                site_owner_media_id=None,
                 default_seo=SeoMeta(title="SEO"),
             )
         )
@@ -165,6 +216,7 @@ async def test_update_site_settings_maps_domain_validation(
         unit_of_work_factory=lambda: FakeUnitOfWork(repository),
         repository_factory=lambda _session: repository,
         media_asset_existence_port=FakeMediaAssetExistencePort(),
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 
@@ -175,6 +227,7 @@ async def test_update_site_settings_maps_domain_validation(
                 site_description="Description",
                 site_url="https://example.com",
                 logo_media_id=None,
+                site_owner_media_id=None,
                 default_seo=SeoMeta(title="SEO"),
             )
         )

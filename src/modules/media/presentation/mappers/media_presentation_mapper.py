@@ -4,8 +4,10 @@ from fastapi import HTTPException, UploadFile, status
 
 from modules.media.application.commands.upload_media_command import UploadMediaCommand
 from modules.media.application.dto.media_asset_list_results import MediaAssetListResult
+from modules.media.application.dto.media_asset_result import MediaAssetResult
 from modules.media.application.dto.upload_media_result import UploadMediaResult
 from modules.media.presentation.responses.media_responses import (
+    MediaAssetResponse,
     MediaListItemResponse,
     MediaListResponse,
     UploadMediaResponse,
@@ -65,6 +67,21 @@ class MediaPresentationMapper:
         )
 
     @staticmethod
+    def to_media_asset_response(result: MediaAssetResult) -> MediaAssetResponse:
+        return MediaAssetResponse(
+            media_id=result.media_id,
+            filename=result.filename,
+            mime_type=result.mime_type,
+            size=result.size,
+            width=result.width,
+            height=result.height,
+            alt_text=result.alt_text,
+            publication_status=result.publication_status,
+            created_at=result.created_at,
+            updated_at=result.updated_at,
+        )
+
+    @staticmethod
     def to_list_response(result: MediaAssetListResult) -> MediaListResponse:
         return MediaListResponse(
             items=[
@@ -76,6 +93,7 @@ class MediaPresentationMapper:
                     width=item.width,
                     height=item.height,
                     alt_text=item.alt_text,
+                    publication_status=item.publication_status,
                     created_at=item.created_at,
                 )
                 for item in result.items

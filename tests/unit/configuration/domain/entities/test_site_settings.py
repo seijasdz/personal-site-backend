@@ -32,6 +32,7 @@ def test_site_settings_update_persists_changes() -> None:
         site_description="Updated description",
         site_url="https://updated.example.com",
         logo_media_id=None,
+        site_owner_media_id=None,
         default_seo=SeoMeta(title="Updated SEO"),
         updated_at=updated_at,
     )

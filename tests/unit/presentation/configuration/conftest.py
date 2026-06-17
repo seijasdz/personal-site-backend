@@ -38,6 +38,9 @@ from modules.configuration.presentation.dependencies.configuration_dependencies 
 from modules.configuration.presentation.exception_handlers import (
     register_configuration_exception_handlers,
 )
+from modules.configuration.presentation.public.routers.public_configuration_router import (  # noqa: E501
+    router as public_configuration_router,
+)
 from modules.configuration.presentation.routers.admin_configuration_router import (
     router,
 )
@@ -82,6 +85,7 @@ def configuration_app() -> FastAPI:
     register_auth_exception_handlers(app)
     register_configuration_exception_handlers(app)
     app.include_router(router, prefix="/api/v1")
+    app.include_router(public_configuration_router, prefix="/api/v1")
     return app
 
 

@@ -16,6 +16,7 @@ class MediaAssetMapper:
             checksum=model.checksum,
             metadata=model.metadata_,
             alt_text=model.alt_text,
+            publication_status=model.publication_status,
             created_at=model.created_at,
             updated_at=model.updated_at,
             deleted_at=model.deleted_at,
@@ -34,6 +35,7 @@ class MediaAssetMapper:
             checksum=entity.checksum,
             metadata_=entity.metadata,
             alt_text=entity.alt_text,
+            publication_status=entity.publication_status,
             created_at=entity.created_at,
             updated_at=entity.updated_at,
             deleted_at=entity.deleted_at,
@@ -50,6 +52,7 @@ class MediaAssetMapper:
         model.checksum = entity.checksum
         model.metadata_ = entity.metadata
         model.alt_text = entity.alt_text
+        model.publication_status = entity.publication_status
         model.created_at = entity.created_at
         model.updated_at = entity.updated_at
         model.deleted_at = entity.deleted_at

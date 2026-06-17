@@ -10,6 +10,7 @@ from modules.media.infrastructure.database.media_asset_model import MediaAssetMo
 from modules.media.infrastructure.repositories.sqlalchemy_media_asset_repository import (  # noqa: E501
     SqlAlchemyMediaAssetRepository,
 )
+from shared.domain.enums.publication_status import PublicationStatus
 
 
 @pytest.mark.asyncio
@@ -135,6 +136,39 @@ async def test_repository_list_media_assets_excludes_soft_deleted(db_engine) -> 
     assert len(page.items) == 1
     assert page.items[0].id == active_asset.id
     assert page.items[0].filename == "active.png"
+
+
+@pytest.mark.asyncio
+async def test_repository_get_published_by_id_returns_only_published(db_engine) -> None:
+    session_factory = create_session_factory(db_engine)
+    published_asset = MediaAssetFactory.build(
+        id=uuid7(),
+        filename="published.png",
+        checksum="repo-published-checksum",
+        publication_status=PublicationStatus.PUBLISHED,
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    draft_asset = MediaAssetFactory.create(
+        id=uuid7(),
+        filename="draft.png",
+        checksum="repo-draft-checksum",
+        created_at=datetime(2026, 1, 2, tzinfo=UTC),
+    )
+
+    async with session_factory() as session:
+        repository = SqlAlchemyMediaAssetRepository(session)
+        await repository.save(published_asset)
+        await repository.save(draft_asset)
+        await session.commit()
+
+    async with session_factory() as session:
+        repository = SqlAlchemyMediaAssetRepository(session)
+        loaded_published = await repository.get_published_by_id(published_asset.id)
+        loaded_draft = await repository.get_published_by_id(draft_asset.id)
+
+    assert loaded_published is not None
+    assert loaded_published.id == published_asset.id
+    assert loaded_draft is None
 
 
 @pytest.mark.asyncio

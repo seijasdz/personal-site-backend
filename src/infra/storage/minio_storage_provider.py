@@ -60,10 +60,17 @@ class MinioStorageProvider(StoragePort):
             content_length = response.get("ContentLength")
             content_type = response.get("ContentType") or "application/octet-stream"
 
+            try:
+                content = await body.read()
+            finally:
+                body.close()
+
             return StorageObject(
-                content=_stream_object_body(body),
+                content=_stream_bytes(content),
                 content_type=content_type,
-                content_length=content_length,
+                content_length=(
+                    content_length if content_length is not None else len(content)
+                ),
             )
 
     async def delete_object(self, storage_path: str) -> None:
@@ -121,12 +128,14 @@ def create_storage_provider(settings: Settings) -> MinioStorageProvider:
     return MinioStorageProvider(settings)
 
 
-async def _stream_object_body(body: Any) -> AsyncIterator[bytes]:
-    try:
-        async for chunk in body.iter_chunks():
-            yield chunk
-    finally:
-        body.close()
+async def _stream_bytes(
+    content: bytes,
+    chunk_size: int = 64 * 1024,
+) -> AsyncIterator[bytes]:
+    offset = 0
+    while offset < len(content):
+        yield content[offset : offset + chunk_size]
+        offset += chunk_size
 
 
 def _normalize_storage_path(storage_path: str) -> str:

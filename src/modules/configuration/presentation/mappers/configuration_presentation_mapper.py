@@ -31,6 +31,7 @@ class ConfigurationPresentationMapper:
             site_description=request.site_description,
             site_url=request.site_url,
             logo_media_id=request.logo_media_id,
+            site_owner_media_id=request.site_owner_media_id,
             default_seo=SeoMeta(
                 title=seo_meta.title,
                 description=seo_meta.description,
@@ -62,6 +63,7 @@ class ConfigurationPresentationMapper:
             site_description=result.site_description,
             site_url=result.site_url,
             logo_media_id=result.logo_media_id,
+            site_owner_media_id=result.site_owner_media_id,
             default_seo=SeoMetaResponse(
                 title=result.default_seo.title,
                 description=result.default_seo.description,

@@ -8,6 +8,7 @@ from modules.media.domain.exceptions.media_errors import (
     InvalidMediaAssetError,
     MediaAssetAlreadyDeletedError,
 )
+from shared.domain.enums.publication_status import PublicationStatus
 
 
 class MediaAsset:
@@ -24,6 +25,7 @@ class MediaAsset:
         checksum: str,
         metadata: dict[str, Any],
         alt_text: str | None,
+        publication_status: PublicationStatus,
         created_at: datetime,
         updated_at: datetime,
         deleted_at: datetime | None,
@@ -38,6 +40,7 @@ class MediaAsset:
         self._checksum = _normalize_required_text(checksum, "checksum")
         self._metadata = dict(metadata)
         self._alt_text = alt_text.strip() if alt_text is not None else None
+        self._publication_status = publication_status
         self._created_at = created_at
         self._updated_at = updated_at
         self._deleted_at = deleted_at
@@ -69,6 +72,7 @@ class MediaAsset:
             checksum=checksum,
             metadata=metadata or {},
             alt_text=alt_text,
+            publication_status=PublicationStatus.DRAFT,
             created_at=created_at,
             updated_at=created_at,
             deleted_at=None,
@@ -115,6 +119,10 @@ class MediaAsset:
         return self._alt_text
 
     @property
+    def publication_status(self) -> PublicationStatus:
+        return self._publication_status
+
+    @property
     def created_at(self) -> datetime:
         return self._created_at
 
@@ -129,6 +137,37 @@ class MediaAsset:
     @property
     def is_deleted(self) -> bool:
         return self._deleted_at is not None
+
+    @property
+    def is_publicly_available(self) -> bool:
+        return (
+            not self.is_deleted
+            and self._publication_status == PublicationStatus.PUBLISHED
+        )
+
+    def publish(self, *, updated_at: datetime) -> None:
+        if self._deleted_at is not None:
+            raise MediaAssetAlreadyDeletedError(
+                "Deleted media assets cannot be published."
+            )
+
+        if self._publication_status == PublicationStatus.PUBLISHED:
+            raise InvalidMediaAssetError("Media asset is already published.")
+
+        self._publication_status = PublicationStatus.PUBLISHED
+        self._updated_at = updated_at
+
+    def archive(self, *, updated_at: datetime) -> None:
+        if self._deleted_at is not None:
+            raise MediaAssetAlreadyDeletedError(
+                "Deleted media assets cannot be archived."
+            )
+
+        if self._publication_status != PublicationStatus.PUBLISHED:
+            raise InvalidMediaAssetError("Only published media assets can be archived.")
+
+        self._publication_status = PublicationStatus.ARCHIVED
+        self._updated_at = updated_at
 
     def soft_delete(self, *, at: datetime) -> None:
         if self._deleted_at is not None:

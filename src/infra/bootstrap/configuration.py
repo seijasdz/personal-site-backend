@@ -36,8 +36,14 @@ from modules.configuration.infrastructure.repositories.sqlalchemy_site_settings_
 from modules.media.application.contracts.media_asset_existence_port import (
     MediaAssetExistencePort,
 )
+from modules.media.application.contracts.media_publication_port import (
+    MediaPublicationPort,
+)
 from modules.media.infrastructure.providers.media_asset_existence_adapter import (
     MediaAssetExistenceAdapter,
+)
+from modules.media.infrastructure.providers.media_publication_adapter import (
+    MediaPublicationAdapter,
 )
 
 
@@ -49,6 +55,11 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 @lru_cache
 def get_media_asset_existence_port() -> MediaAssetExistencePort:
     return MediaAssetExistenceAdapter(session_factory=get_session_factory())
+
+
+@lru_cache
+def get_media_publication_port() -> MediaPublicationPort:
+    return MediaPublicationAdapter()
 
 
 def build_site_settings_repository(session: AsyncSession) -> SiteSettingsRepository:
@@ -81,6 +92,7 @@ def build_update_site_settings_use_case() -> UpdateSiteSettingsUseCase:
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_site_settings_repository_factory(),
         media_asset_existence_port=get_media_asset_existence_port(),
+        media_publication_port=get_media_publication_port(),
     )
 
 

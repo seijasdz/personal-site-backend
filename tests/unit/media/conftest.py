@@ -3,6 +3,7 @@ from uuid import UUID
 
 from core.uuid7 import uuid7
 from modules.media.domain.entities.media_asset import MediaAsset
+from shared.domain.enums.publication_status import PublicationStatus
 
 
 def utc_now() -> datetime:
@@ -23,6 +24,7 @@ class MediaAssetFactory:
         checksum: str = "abc123checksum",
         metadata: dict[str, object] | None = None,
         alt_text: str | None = "Example image",
+        publication_status: PublicationStatus = PublicationStatus.DRAFT,
         created_at: datetime | None = None,
         updated_at: datetime | None = None,
         deleted_at: datetime | None = None,
@@ -39,6 +41,7 @@ class MediaAssetFactory:
             checksum=checksum,
             metadata=metadata or {"source": "test"},
             alt_text=alt_text,
+            publication_status=publication_status,
             created_at=timestamp,
             updated_at=updated_at or timestamp,
             deleted_at=deleted_at,
@@ -57,6 +60,7 @@ class MediaAssetFactory:
         checksum: str = "abc123checksum",
         metadata: dict[str, object] | None = None,
         alt_text: str | None = "Example image",
+        publication_status: PublicationStatus = PublicationStatus.DRAFT,
         created_at: datetime | None = None,
     ) -> MediaAsset:
         return MediaAsset.create(

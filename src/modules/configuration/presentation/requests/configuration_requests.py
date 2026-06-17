@@ -17,11 +17,17 @@ class UpdateSiteSettingsRequest(BaseModel):
     site_description: str = Field(min_length=1)
     site_url: str = Field(min_length=1)
     logo_media_id: UUID | None = None
+    site_owner_media_id: UUID | None = None
     default_seo: SeoMetaRequest
 
     @field_validator("logo_media_id", mode="before")
     @classmethod
     def normalize_logo_media_id(cls, value: object) -> object:
+        return normalize_optional_uuid(value)
+
+    @field_validator("site_owner_media_id", mode="before")
+    @classmethod
+    def normalize_site_owner_media_id(cls, value: object) -> object:
         return normalize_optional_uuid(value)
 
 

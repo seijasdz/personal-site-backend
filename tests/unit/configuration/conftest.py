@@ -13,6 +13,7 @@ class SiteSettingsFactory:
         site_description: str = "Personal portfolio platform",
         site_url: str = "https://example.com",
         logo_media_id=None,
+        site_owner_media_id=None,
         default_seo: SeoMeta | None = None,
         created_at: datetime | None = None,
     ) -> SiteSettings:
@@ -22,6 +23,7 @@ class SiteSettingsFactory:
             site_description=site_description,
             site_url=site_url,
             logo_media_id=logo_media_id,
+            site_owner_media_id=site_owner_media_id,
             default_seo=default_seo or SeoMeta(title="Default SEO"),
             created_at=timestamp,
         )

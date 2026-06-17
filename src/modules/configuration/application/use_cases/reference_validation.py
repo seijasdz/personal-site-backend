@@ -8,12 +8,28 @@ from modules.media.application.contracts.media_asset_existence_port import (
 )
 
 
-async def validate_logo_media_reference(
+async def validate_optional_media_reference(
     *,
-    logo_media_id: UUID | None,
+    media_id: UUID | None,
     media_asset_existence_port: MediaAssetExistencePort,
 ) -> None:
-    if logo_media_id is None:
+    if media_id is None:
         return
-    if not await media_asset_existence_port.exists(logo_media_id):
+    if not await media_asset_existence_port.exists(media_id):
         raise MediaReferenceNotFoundError("Referenced media asset was not found.")
+
+
+async def validate_site_settings_media_references(
+    *,
+    logo_media_id: UUID | None,
+    site_owner_media_id: UUID | None,
+    media_asset_existence_port: MediaAssetExistencePort,
+) -> None:
+    await validate_optional_media_reference(
+        media_id=logo_media_id,
+        media_asset_existence_port=media_asset_existence_port,
+    )
+    await validate_optional_media_reference(
+        media_id=site_owner_media_id,
+        media_asset_existence_port=media_asset_existence_port,
+    )

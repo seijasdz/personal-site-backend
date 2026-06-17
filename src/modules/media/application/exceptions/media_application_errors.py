@@ -12,3 +12,7 @@ class DuplicateMediaError(MediaApplicationError):
 
 class MediaUploadError(MediaApplicationError):
     """Raised when a media upload cannot be completed."""
+
+
+class InvalidMediaOperationError(MediaApplicationError):
+    """Raised when a media lifecycle operation violates business rules."""

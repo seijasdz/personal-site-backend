@@ -18,6 +18,7 @@ from modules.media.domain.exceptions.media_errors import DuplicateMediaChecksumE
 from modules.media.domain.repositories.media_asset_repository import (
     MediaAssetRepository,
 )
+from shared.domain.enums.publication_status import PublicationStatus
 
 
 class FakeStoragePort(StoragePort):
@@ -84,6 +85,12 @@ class FakeMediaAssetRepository(MediaAssetRepository):
     async def get_by_id(self, media_id: UUID) -> MediaAsset | None:
         asset = self.saved_assets.get(media_id)
         if asset is None or asset.is_deleted:
+            return None
+        return asset
+
+    async def get_published_by_id(self, media_id: UUID) -> MediaAsset | None:
+        asset = await self.get_by_id(media_id)
+        if asset is None or not asset.is_publicly_available:
             return None
         return asset
 

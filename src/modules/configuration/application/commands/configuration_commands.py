@@ -13,6 +13,7 @@ class UpdateSiteSettingsCommand:
     site_description: str
     site_url: str
     logo_media_id: UUID | None
+    site_owner_media_id: UUID | None
     default_seo: SeoMeta
 
 

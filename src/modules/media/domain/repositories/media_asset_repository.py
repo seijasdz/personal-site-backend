@@ -10,6 +10,9 @@ class MediaAssetRepository(ABC):
     async def get_by_id(self, media_id: UUID) -> MediaAsset | None: ...
 
     @abstractmethod
+    async def get_published_by_id(self, media_id: UUID) -> MediaAsset | None: ...
+
+    @abstractmethod
     async def list_media_assets(
         self,
         page_request: PageRequest,

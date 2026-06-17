@@ -4,6 +4,7 @@ from tests.unit.media.conftest import MediaAssetFactory
 
 from modules.media.infrastructure.database.media_asset_model import MediaAssetModel
 from modules.media.infrastructure.mappers.media_asset_mapper import MediaAssetMapper
+from shared.domain.enums.publication_status import PublicationStatus
 
 
 def test_media_asset_mapper_to_domain_maps_all_fields() -> None:
@@ -34,6 +35,7 @@ def test_media_asset_mapper_to_domain_maps_all_fields() -> None:
     assert domain.checksum == "mapped-checksum"
     assert domain.metadata == {"variant": "original"}
     assert domain.alt_text == "Mapped image"
+    assert domain.publication_status == PublicationStatus.DRAFT
     assert domain.created_at == created_at
     assert domain.updated_at == created_at
     assert domain.deleted_at is None
@@ -52,6 +54,7 @@ def test_media_asset_mapper_update_model_applies_entity_state() -> None:
         checksum=media_asset.checksum,
         metadata_={"source": "old"},
         alt_text="Old alt",
+        publication_status=PublicationStatus.DRAFT,
         created_at=media_asset.created_at,
         updated_at=media_asset.created_at,
         deleted_at=None,
