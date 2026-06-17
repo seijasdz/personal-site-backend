@@ -158,6 +158,20 @@ class FakeUnitOfWork(UnitOfWork):
             await self.rollback()
 
 
+class FakeMediaPublicationPort:
+    def __init__(self) -> None:
+        self.published_media_ids: list[UUID | None] = []
+
+    async def publish_referenced_media_in_session(
+        self,
+        session: object,
+        media_id: UUID | None,
+    ) -> None:
+        _ = session
+        if media_id is not None:
+            self.published_media_ids.append(media_id)
+
+
 class FakeEventDispatcher(EventDispatcher):
     def __init__(self) -> None:
         self.dispatched_events: list[DomainEvent] = []

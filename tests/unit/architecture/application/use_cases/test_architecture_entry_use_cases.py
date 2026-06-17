@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
+from tests.unit.media.application.fakes import FakeMediaPublicationPort
 from tests.unit.architecture.application.fakes import (
     FakeArchitectureEntryRepository,
     FakeEventDispatcher,
@@ -234,6 +235,7 @@ async def test_publish_architecture_entry_dispatches_event(
         unit_of_work_factory=fake_unit_of_work_factory(FakeUnitOfWork()),
         repository_factory=fake_entry_repository_factory(repository),
         event_dispatcher=dispatcher,
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 
@@ -286,6 +288,7 @@ async def test_publish_archived_architecture_entry(
         unit_of_work_factory=fake_unit_of_work_factory(FakeUnitOfWork()),
         repository_factory=fake_entry_repository_factory(repository),
         event_dispatcher=FakeEventDispatcher(),
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 
@@ -309,7 +312,8 @@ async def test_update_architecture_entry_rejects_featured_on_draft(
         **_entry_use_case_dependencies(
             entry_repository=repository,
             fixed_clock=fixed_clock,
-        )
+        ),
+        media_publication_port=FakeMediaPublicationPort(),
     )
 
     with pytest.raises(InvalidArchitectureEntryOperationError, match="Featured"):
@@ -434,7 +438,8 @@ async def test_update_architecture_entry_persists_changes(
         **_entry_use_case_dependencies(
             entry_repository=repository,
             fixed_clock=fixed_clock,
-        )
+        ),
+        media_publication_port=FakeMediaPublicationPort(),
     )
 
     result = await use_case.execute(

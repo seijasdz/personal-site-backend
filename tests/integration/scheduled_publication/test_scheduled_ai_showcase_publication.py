@@ -9,6 +9,7 @@ from tests.unit.auth.conftest import UserFactory
 from core.events.event_dispatcher import EventDispatcher
 from core.security.clock import Clock
 from core.uuid7 import uuid7
+from infra.bootstrap.media import get_media_publication_port
 from infra.database.session import create_session_factory
 from infra.database.unit_of_work import create_unit_of_work
 from modules.ai.application.use_cases.publish_ai_showcase_entry_use_case import (
@@ -154,6 +155,7 @@ async def test_scheduled_ai_showcase_publication_flow_publishes_due_draft_and_di
             unit_of_work_factory=lambda: create_unit_of_work(session_factory),
             repository_factory=SqlAlchemyAiShowcaseEntryRepository,
             event_dispatcher=dispatcher,
+            media_publication_port=get_media_publication_port(),
             clock=clock,
         ),
     )

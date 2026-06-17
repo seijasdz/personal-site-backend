@@ -36,6 +36,12 @@ from modules.ai.domain.repositories.ai_showcase_entry_repository import (
 from modules.media.application.contracts.media_asset_existence_port import (
     MediaAssetExistencePort,
 )
+from modules.media.application.contracts.media_publication_port import (
+    MediaPublicationPort,
+)
+from modules.media.application.publish_referenced_media import (
+    publish_cover_media_for_published_content,
+)
 from modules.technologies.application.contracts.technology_existence_port import (
     TechnologyExistencePort,
 )
@@ -53,6 +59,7 @@ class UpdateAiShowcaseEntryUseCase:
         repository_factory: RepositoryFactory,
         media_asset_existence_port: MediaAssetExistencePort,
         technology_existence_port: TechnologyExistencePort,
+        media_publication_port: MediaPublicationPort,
         slug_service: SlugService | None = None,
         clock: Clock | None = None,
     ) -> None:
@@ -60,6 +67,7 @@ class UpdateAiShowcaseEntryUseCase:
         self._repository_factory = repository_factory
         self._media_asset_existence_port = media_asset_existence_port
         self._technology_existence_port = technology_existence_port
+        self._media_publication_port = media_publication_port
         self._slug_service = slug_service or DefaultSlugService()
         self._clock = clock or SystemClock()
 
@@ -125,6 +133,12 @@ class UpdateAiShowcaseEntryUseCase:
                 raise InvalidAiShowcaseEntryOperationError(str(error)) from error
 
             await repository.save(ai_showcase_entry)
+            await publish_cover_media_for_published_content(
+                media_publication_port=self._media_publication_port,
+                session=unit_of_work.session,
+                cover_media_id=ai_showcase_entry.cover_media_id,
+                publication_status=ai_showcase_entry.publication_status,
+            )
             await unit_of_work.commit()
 
         return AiShowcaseApplicationMapper.to_ai_showcase_entry_result(

@@ -9,6 +9,7 @@ from tests.unit.blog.conftest import BlogCategoryFactory, BlogPostFactory
 from core.events.event_dispatcher import EventDispatcher
 from core.security.clock import Clock
 from core.uuid7 import uuid7
+from infra.bootstrap.media import get_media_publication_port
 from infra.database.session import create_session_factory
 from infra.database.unit_of_work import create_unit_of_work
 from modules.auth.infrastructure.repositories.sqlalchemy_user_repository import (
@@ -179,6 +180,7 @@ async def test_scheduled_blog_publication_flow_publishes_due_draft_and_dispatche
             unit_of_work_factory=lambda: create_unit_of_work(session_factory),
             repository_factory=SqlAlchemyBlogPostRepository,
             event_dispatcher=dispatcher,
+            media_publication_port=get_media_publication_port(),
             clock=clock,
         ),
     )

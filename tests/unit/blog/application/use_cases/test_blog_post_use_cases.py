@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
+from tests.unit.media.application.fakes import FakeMediaPublicationPort
 from tests.unit.blog.application.fakes import (
     FakeBlogCategoryRepository,
     FakeBlogPostRepository,
@@ -323,6 +324,7 @@ async def test_publish_blog_post_dispatches_event(fixed_clock: FixedClock) -> No
         unit_of_work_factory=fake_unit_of_work_factory(FakeUnitOfWork()),
         repository_factory=fake_post_repository_factory(repository),
         event_dispatcher=dispatcher,
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 
@@ -363,6 +365,7 @@ async def test_publish_archived_blog_post(fixed_clock: FixedClock) -> None:
         unit_of_work_factory=fake_unit_of_work_factory(FakeUnitOfWork()),
         repository_factory=fake_post_repository_factory(repository),
         event_dispatcher=FakeEventDispatcher(),
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 
@@ -388,7 +391,8 @@ async def test_update_blog_post_rejects_featured_on_draft(
             ),
             tag_repository=FakeBlogTagRepository(),
             fixed_clock=fixed_clock,
-        )
+        ),
+        media_publication_port=FakeMediaPublicationPort(),
     )
 
     with pytest.raises(InvalidBlogPostOperationError, match="Featured"):

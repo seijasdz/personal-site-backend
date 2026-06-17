@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
+from tests.unit.media.application.fakes import FakeMediaPublicationPort
 from tests.unit.projects.application.fakes import (
     FakeEventDispatcher,
     FakeMediaAssetExistencePort,
@@ -219,10 +220,12 @@ async def test_publish_project_dispatches_event(fixed_clock: FixedClock) -> None
     project = ProjectFactory.create_draft()
     repository = FakeProjectRepository(projects={project.id: project})
     dispatcher = FakeEventDispatcher()
+    media_publication_port = FakeMediaPublicationPort()
     use_case = PublishProjectUseCase(
         unit_of_work_factory=fake_unit_of_work_factory(FakeUnitOfWork()),
         repository_factory=fake_repository_factory(repository),
         event_dispatcher=dispatcher,
+        media_publication_port=media_publication_port,
         clock=fixed_clock,
     )
 
@@ -233,6 +236,27 @@ async def test_publish_project_dispatches_event(fixed_clock: FixedClock) -> None
     assert result.publication_status == PublicationStatus.PUBLISHED
     assert len(dispatcher.events) == 1
     assert isinstance(dispatcher.events[0], ProjectPublishedEvent)
+
+
+@pytest.mark.asyncio
+async def test_publish_project_publishes_cover_media(fixed_clock: FixedClock) -> None:
+    cover_media_id = uuid4()
+    project = ProjectFactory.create_draft(cover_media_id=cover_media_id)
+    repository = FakeProjectRepository(projects={project.id: project})
+    media_publication_port = FakeMediaPublicationPort()
+    use_case = PublishProjectUseCase(
+        unit_of_work_factory=fake_unit_of_work_factory(FakeUnitOfWork()),
+        repository_factory=fake_repository_factory(repository),
+        event_dispatcher=FakeEventDispatcher(),
+        media_publication_port=media_publication_port,
+        clock=fixed_clock,
+    )
+
+    await use_case.execute(
+        PublishProjectCommand(project_id=project.id, actor_id=uuid4())
+    )
+
+    assert media_publication_port.published_media_ids == [cover_media_id]
 
 
 @pytest.mark.asyncio
@@ -268,6 +292,7 @@ async def test_update_project_featured_dispatches_event(
         media_asset_existence_port=FakeMediaAssetExistencePort(),
         technology_existence_port=FakeTechnologyExistencePort(),
         event_dispatcher=dispatcher,
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 
@@ -299,6 +324,7 @@ async def test_update_project_rejects_featured_on_draft(
         media_asset_existence_port=FakeMediaAssetExistencePort(),
         technology_existence_port=FakeTechnologyExistencePort(),
         event_dispatcher=FakeEventDispatcher(),
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
 

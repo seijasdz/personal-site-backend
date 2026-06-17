@@ -4,7 +4,7 @@ from typing import cast
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from infra.bootstrap.media import get_event_dispatcher
+from infra.bootstrap.media import get_event_dispatcher, get_media_publication_port
 from infra.database.session import create_session_factory
 from infra.database.unit_of_work import create_unit_of_work
 from modules.ai.application.use_cases.ai_showcase_entry_query_use_cases import (  # noqa: E501
@@ -90,6 +90,7 @@ def build_update_ai_showcase_entry_use_case() -> UpdateAiShowcaseEntryUseCase:
         repository_factory=_ai_showcase_entry_repository_factory(),
         media_asset_existence_port=get_media_asset_existence_port(),
         technology_existence_port=get_technology_existence_port(),
+        media_publication_port=get_media_publication_port(),
     )
 
 
@@ -107,6 +108,7 @@ def build_publish_ai_showcase_entry_use_case() -> PublishAiShowcaseEntryUseCase:
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_ai_showcase_entry_repository_factory(),
         event_dispatcher=get_event_dispatcher(),
+        media_publication_port=get_media_publication_port(),
     )
 
 

@@ -5,6 +5,9 @@ from collections.abc import Callable
 from core.database.unit_of_work import UnitOfWork
 from core.events.event_dispatcher import EventDispatcher
 from core.security.clock import Clock, SystemClock
+from modules.media.application.contracts.media_publication_port import (
+    MediaPublicationPort,
+)
 from modules.projects.application.commands.project_commands import PublishProjectCommand
 from modules.projects.application.dto.project_results import ProjectResult
 from modules.projects.application.exceptions.project_application_errors import (
@@ -31,11 +34,13 @@ class PublishProjectUseCase:
         unit_of_work_factory: Callable[[], UnitOfWork],
         repository_factory: RepositoryFactory,
         event_dispatcher: EventDispatcher,
+        media_publication_port: MediaPublicationPort,
         clock: Clock | None = None,
     ) -> None:
         self._unit_of_work_factory = unit_of_work_factory
         self._repository_factory = repository_factory
         self._event_dispatcher = event_dispatcher
+        self._media_publication_port = media_publication_port
         self._clock = clock or SystemClock()
 
     async def execute(self, command: PublishProjectCommand) -> ProjectResult:
@@ -54,6 +59,10 @@ class PublishProjectUseCase:
                 raise InvalidProjectOperationError(str(error)) from error
 
             await repository.save(project)
+            await self._media_publication_port.publish_referenced_media_in_session(
+                unit_of_work.session,
+                project.cover_media_id,
+            )
             await unit_of_work.commit()
 
         await self._event_dispatcher.dispatch(

@@ -34,6 +34,12 @@ from modules.blog.domain.services.reading_time_calculator import ReadingTimeCalc
 from modules.media.application.contracts.media_asset_existence_port import (
     MediaAssetExistencePort,
 )
+from modules.media.application.contracts.media_publication_port import (
+    MediaPublicationPort,
+)
+from modules.media.application.publish_referenced_media import (
+    publish_cover_media_for_published_content,
+)
 from modules.technologies.application.contracts.technology_existence_port import (
     TechnologyExistencePort,
 )
@@ -55,6 +61,7 @@ class UpdateBlogPostUseCase:
         tag_repository_factory: TagRepositoryFactory,
         media_asset_existence_port: MediaAssetExistencePort,
         technology_existence_port: TechnologyExistencePort,
+        media_publication_port: MediaPublicationPort,
         reading_time_calculator: ReadingTimeCalculator | None = None,
         slug_service: SlugService | None = None,
         clock: Clock | None = None,
@@ -65,6 +72,7 @@ class UpdateBlogPostUseCase:
         self._tag_repository_factory = tag_repository_factory
         self._media_asset_existence_port = media_asset_existence_port
         self._technology_existence_port = technology_existence_port
+        self._media_publication_port = media_publication_port
         self._reading_time_calculator = (
             reading_time_calculator or ReadingTimeCalculator()
         )
@@ -139,6 +147,12 @@ class UpdateBlogPostUseCase:
                 raise InvalidBlogPostOperationError(str(error)) from error
 
             await repository.save(blog_post)
+            await publish_cover_media_for_published_content(
+                media_publication_port=self._media_publication_port,
+                session=unit_of_work.session,
+                cover_media_id=blog_post.cover_media_id,
+                publication_status=blog_post.publication_status,
+            )
             await unit_of_work.commit()
 
         return BlogApplicationMapper.to_blog_post_result(blog_post)

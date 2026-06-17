@@ -4,6 +4,7 @@ from uuid import uuid4
 import pytest
 
 from core.security.clock import Clock
+from tests.unit.media.application.fakes import FakeMediaPublicationPort
 from tests.unit.blog.application.fakes import (
     FakeBlogPostRepository,
     FakeEventDispatcher,
@@ -253,6 +254,7 @@ async def test_publish_scheduled_blog_post_delegates_to_publish_use_case(
         unit_of_work_factory=fake_unit_of_work_factory(FakeUnitOfWork()),
         repository_factory=fake_post_repository_factory(repository),
         event_dispatcher=dispatcher,
+        media_publication_port=FakeMediaPublicationPort(),
         clock=fixed_clock,
     )
     use_case = PublishScheduledBlogPostUseCase(

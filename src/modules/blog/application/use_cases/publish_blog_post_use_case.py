@@ -20,6 +20,9 @@ from modules.blog.domain.exceptions.blog_errors import (
     InvalidBlogPostError,
 )
 from modules.blog.domain.repositories.blog_post_repository import BlogPostRepository
+from modules.media.application.contracts.media_publication_port import (
+    MediaPublicationPort,
+)
 
 RepositoryFactory = Callable[[object], BlogPostRepository]
 
@@ -31,11 +34,13 @@ class PublishBlogPostUseCase:
         unit_of_work_factory: Callable[[], UnitOfWork],
         repository_factory: RepositoryFactory,
         event_dispatcher: EventDispatcher,
+        media_publication_port: MediaPublicationPort,
         clock: Clock | None = None,
     ) -> None:
         self._unit_of_work_factory = unit_of_work_factory
         self._repository_factory = repository_factory
         self._event_dispatcher = event_dispatcher
+        self._media_publication_port = media_publication_port
         self._clock = clock or SystemClock()
 
     async def execute(self, command: PublishBlogPostCommand) -> BlogPostResult:
@@ -54,6 +59,10 @@ class PublishBlogPostUseCase:
                 raise InvalidBlogPostOperationError(str(error)) from error
 
             await repository.save(blog_post)
+            await self._media_publication_port.publish_referenced_media_in_session(
+                unit_of_work.session,
+                blog_post.cover_media_id,
+            )
             await unit_of_work.commit()
 
         await self._event_dispatcher.dispatch(

@@ -42,8 +42,14 @@ from modules.media.application.use_cases.upload_media_use_case import (
 from modules.media.application.use_cases.upload_media_use_case import (
     UploadMediaUseCase,
 )
+from modules.media.application.contracts.media_publication_port import (
+    MediaPublicationPort,
+)
 from modules.media.domain.repositories.media_asset_repository import (
     MediaAssetRepository,
+)
+from modules.media.infrastructure.providers.media_publication_adapter import (
+    MediaPublicationAdapter,
 )
 from modules.media.infrastructure.repositories.sqlalchemy_media_asset_repository import (  # noqa: E501
     SqlAlchemyMediaAssetRepository,
@@ -69,6 +75,11 @@ async def ensure_storage_provider_initialized() -> MinioStorageProvider:
 @lru_cache
 def get_event_dispatcher() -> InProcessEventDispatcher:
     return InProcessEventDispatcher()
+
+
+@lru_cache
+def get_media_publication_port() -> MediaPublicationPort:
+    return MediaPublicationAdapter()
 
 
 def build_media_repository(session: AsyncSession) -> MediaAssetRepository:
