@@ -31,7 +31,31 @@ def test_auth_routes_are_registered(auth_app) -> None:
     assert "/api/v1/auth/me" in paths
 
 
-def test_login_returns_tokens(auth_client, auth_app) -> None:
+def test_openapi_login_response_excludes_refresh_token(auth_app) -> None:
+    schema = auth_app.openapi()
+    login_response = schema["components"]["schemas"]["LoginResponse"]
+
+    assert "refresh_token" not in login_response["properties"]
+    assert "access_token" in login_response["properties"]
+    assert "session_id" in login_response["properties"]
+
+
+def test_openapi_refresh_response_excludes_refresh_token(auth_app) -> None:
+    schema = auth_app.openapi()
+    refresh_response = schema["components"]["schemas"]["RefreshResponse"]
+
+    assert "refresh_token" not in refresh_response["properties"]
+    assert "access_token" in refresh_response["properties"]
+
+
+def test_openapi_refresh_request_body_is_absent(auth_app) -> None:
+    schema = auth_app.openapi()
+    refresh_operation = schema["paths"]["/api/v1/auth/refresh"]["post"]
+
+    assert "requestBody" not in refresh_operation
+
+
+def test_login_returns_access_token_and_refresh_cookie(auth_client, auth_app) -> None:
     session_id = uuid4()
     expires_at = datetime.now(UTC)
     fake_use_case = FakeLoginUseCase()
@@ -57,11 +81,15 @@ def test_login_returns_tokens(auth_client, auth_app) -> None:
     assert response.status_code == 200
     assert response.json() == {
         "access_token": "access-token",
-        "refresh_token": "refresh-token",
         "token_type": "bearer",
         "access_token_expires_at": expires_at.isoformat().replace("+00:00", "Z"),
         "session_id": str(session_id),
     }
+    assert "refresh_token" not in response.json()
+    assert response.cookies.get("refresh_token") == "refresh-token"
+    set_cookie = response.headers.get("set-cookie", "")
+    assert "HttpOnly" in set_cookie
+    assert "refresh_token=" in set_cookie
 
 
 def test_login_returns_401_for_invalid_credentials(auth_client, auth_app) -> None:
@@ -100,7 +128,7 @@ def test_login_returns_401_for_inactive_user(auth_client, auth_app) -> None:
     assert response.json() == {"detail": "User account is inactive."}
 
 
-def test_refresh_returns_rotated_tokens(auth_client, auth_app) -> None:
+def test_refresh_returns_access_token_and_rotated_cookie(auth_client, auth_app) -> None:
     expires_at = datetime.now(UTC)
     fake_use_case = FakeRefreshSessionUseCase()
 
@@ -117,16 +145,24 @@ def test_refresh_returns_rotated_tokens(auth_client, auth_app) -> None:
 
     response = auth_client.post(
         "/api/v1/auth/refresh",
-        json={"refresh_token": "refresh-token"},
+        cookies={"refresh_token": "refresh-token"},
     )
 
     assert response.status_code == 200
     assert response.json() == {
         "access_token": "new-access-token",
-        "refresh_token": "new-refresh-token",
         "token_type": "bearer",
         "access_token_expires_at": expires_at.isoformat().replace("+00:00", "Z"),
     }
+    assert "refresh_token" not in response.json()
+    assert response.cookies.get("refresh_token") == "new-refresh-token"
+
+
+def test_refresh_fails_without_cookie(auth_client, auth_app) -> None:
+    response = auth_client.post("/api/v1/auth/refresh")
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Missing refresh token cookie."}
 
 
 def test_refresh_returns_401_for_invalid_token(auth_client, auth_app) -> None:
@@ -140,7 +176,7 @@ def test_refresh_returns_401_for_invalid_token(auth_client, auth_app) -> None:
 
     response = auth_client.post(
         "/api/v1/auth/refresh",
-        json={"refresh_token": "invalid-token"},
+        cookies={"refresh_token": "invalid-token"},
     )
 
     assert response.status_code == 401

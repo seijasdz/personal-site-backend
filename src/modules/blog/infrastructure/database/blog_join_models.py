@@ -18,7 +18,7 @@ class BlogPostTagModel(Base):
     )
     tag_id: Mapped[UUID] = mapped_column(
         Uuid,
-        ForeignKey("blog_tags.id"),
+        ForeignKey("blog_tags.id", ondelete="CASCADE"),
         primary_key=True,
     )
 

@@ -10,7 +10,6 @@ from modules.auth.presentation.models.current_user import CurrentUser
 from modules.auth.presentation.requests.auth_requests import (
     LoginRequest,
     LogoutRequest,
-    RefreshRequest,
 )
 from modules.auth.presentation.responses.auth_responses import (
     CurrentUserResponse,
@@ -25,8 +24,8 @@ class AuthPresentationMapper:
         return LoginCommand(email=str(request.email), password=request.password)
 
     @staticmethod
-    def to_refresh_command(request: RefreshRequest) -> RefreshSessionCommand:
-        return RefreshSessionCommand(refresh_token=request.refresh_token)
+    def to_refresh_command(refresh_token: str) -> RefreshSessionCommand:
+        return RefreshSessionCommand(refresh_token=refresh_token)
 
     @staticmethod
     def to_logout_command(request: LogoutRequest) -> LogoutCommand:
@@ -36,7 +35,6 @@ class AuthPresentationMapper:
     def to_login_response(result: LoginResult) -> LoginResponse:
         return LoginResponse(
             access_token=result.access_token,
-            refresh_token=result.refresh_token,
             access_token_expires_at=result.access_token_expires_at,
             session_id=result.session_id,
         )
@@ -45,7 +43,6 @@ class AuthPresentationMapper:
     def to_refresh_response(result: RefreshSessionResult) -> RefreshResponse:
         return RefreshResponse(
             access_token=result.access_token,
-            refresh_token=result.refresh_token,
             access_token_expires_at=result.access_token_expires_at,
         )
 

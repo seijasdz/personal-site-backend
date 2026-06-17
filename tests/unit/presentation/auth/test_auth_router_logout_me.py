@@ -99,6 +99,9 @@ def test_logout_revokes_owned_session(
     assert response.status_code == 204
     assert len(revoked_commands) == 1
     assert revoked_commands[0].session_id == session.id
+    set_cookie = response.headers.get("set-cookie", "")
+    assert "refresh_token=" in set_cookie
+    assert "Max-Age=0" in set_cookie
 
 
 def test_logout_returns_403_for_foreign_session(

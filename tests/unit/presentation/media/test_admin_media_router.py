@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 from tests.unit.presentation.media.conftest import (
     FakeGetMediaUseCase,
+    FakeListMediaAssetsUseCase,
     FakeUploadMediaUseCase,
 )
 
@@ -12,15 +13,23 @@ from modules.auth.application.exceptions.authorization_errors import (
 )
 from modules.media.application.commands.upload_media_command import UploadMediaCommand
 from modules.media.application.dto.get_media_result import GetMediaResult
+from modules.media.application.dto.media_asset_list_results import (
+    MediaAssetListItemResult,
+    MediaAssetListResult,
+)
 from modules.media.application.dto.upload_media_result import UploadMediaResult
 from modules.media.application.exceptions.media_application_errors import (
     DuplicateMediaError,
     MediaNotFoundError,
 )
 from modules.media.application.queries.get_media_query import GetMediaQuery
+from modules.media.application.queries.list_media_assets_query import (
+    ListMediaAssetsQuery,
+)
 from modules.media.presentation.dependencies.authorization import require_media_access
 from modules.media.presentation.dependencies.media_dependencies import (
     get_get_media_use_case,
+    get_list_media_assets_use_case,
     get_upload_media_use_case,
 )
 
@@ -29,7 +38,95 @@ def test_admin_media_routes_are_registered(authenticated_media_client) -> None:
     paths = authenticated_media_client.app.openapi()["paths"]
 
     assert "/api/v1/admin/media" in paths
+    assert "get" in paths["/api/v1/admin/media"]
+    assert "post" in paths["/api/v1/admin/media"]
     assert "/api/v1/admin/media/{media_id}" in paths
+
+
+def test_list_media_assets_returns_paginated_response(
+    authenticated_media_app,
+    authenticated_media_client,
+) -> None:
+    media_id = uuid7()
+    created_at = datetime(2026, 1, 1, tzinfo=UTC)
+    fake_use_case = FakeListMediaAssetsUseCase()
+
+    async def execute(query: ListMediaAssetsQuery) -> MediaAssetListResult:
+        assert query.page == 1
+        assert query.page_size == 20
+        return MediaAssetListResult(
+            items=[
+                MediaAssetListItemResult(
+                    media_id=media_id,
+                    filename="photo.png",
+                    mime_type="image/png",
+                    size=1024,
+                    width=800,
+                    height=600,
+                    alt_text="Photo",
+                    created_at=created_at,
+                )
+            ],
+            page=1,
+            page_size=20,
+            total=1,
+            pages=1,
+        )
+
+    fake_use_case.execute = execute  # type: ignore[method-assign]
+    authenticated_media_app.dependency_overrides[get_list_media_assets_use_case] = (
+        lambda: fake_use_case
+    )
+
+    response = authenticated_media_client.get(
+        "/api/v1/admin/media",
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "items": [
+            {
+                "media_id": str(media_id),
+                "filename": "photo.png",
+                "mime_type": "image/png",
+                "size": 1024,
+                "width": 800,
+                "height": 600,
+                "alt_text": "Photo",
+                "created_at": created_at.isoformat().replace("+00:00", "Z"),
+            }
+        ],
+        "page": 1,
+        "page_size": 20,
+        "total": 1,
+        "pages": 1,
+    }
+
+
+def test_list_media_assets_returns_401_when_unauthenticated(media_client) -> None:
+    response = media_client.get("/api/v1/admin/media")
+
+    assert response.status_code == 401
+
+
+def test_list_media_assets_returns_403_for_unauthorized_role(
+    authenticated_media_app,
+    authenticated_media_client,
+) -> None:
+    async def deny_access():
+        raise InsufficientRoleError(
+            "Role 'editor' is not authorized for media operations."
+        )
+
+    authenticated_media_app.dependency_overrides[require_media_access] = deny_access
+
+    response = authenticated_media_client.get(
+        "/api/v1/admin/media",
+        headers={"Authorization": "Bearer access-token"},
+    )
+
+    assert response.status_code == 403
 
 
 def test_upload_media_returns_created_response(

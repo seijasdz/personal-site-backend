@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +11,7 @@ from modules.blog.domain.repositories.blog_category_repository import (
     BlogCategoryRepository,
 )
 from modules.blog.infrastructure.database.blog_category_model import BlogCategoryModel
+from modules.blog.infrastructure.database.blog_post_model import BlogPostModel
 from modules.blog.infrastructure.mappers.blog_category_mapper import BlogCategoryMapper
 
 
@@ -71,6 +72,9 @@ class SqlAlchemyBlogCategoryRepository(BlogCategoryRepository):
     async def delete(self, category_id: UUID) -> None:
         model = await self._session.get(BlogCategoryModel, category_id)
         if model is not None:
+            await self._session.execute(
+                delete(BlogPostModel).where(BlogPostModel.category_id == category_id)
+            )
             await self._session.delete(model)
             await self._session.flush()
 

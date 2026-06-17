@@ -8,7 +8,6 @@ from modules.auth.domain.enums.user_role import UserRole
 
 class LoginResponse(BaseModel):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
     access_token_expires_at: datetime
     session_id: UUID
@@ -16,7 +15,6 @@ class LoginResponse(BaseModel):
 
 class RefreshResponse(BaseModel):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
     access_token_expires_at: datetime
 

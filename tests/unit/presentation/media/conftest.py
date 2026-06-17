@@ -13,8 +13,12 @@ from modules.auth.presentation.exception_handlers import (
 from modules.auth.presentation.models.current_user import CurrentUser
 from modules.media.application.commands.upload_media_command import UploadMediaCommand
 from modules.media.application.dto.get_media_result import GetMediaResult
+from modules.media.application.dto.media_asset_list_results import MediaAssetListResult
 from modules.media.application.dto.upload_media_result import UploadMediaResult
 from modules.media.application.queries.get_media_query import GetMediaQuery
+from modules.media.application.queries.list_media_assets_query import (
+    ListMediaAssetsQuery,
+)
 from modules.media.presentation.exception_handlers import (
     register_media_exception_handlers,
 )
@@ -28,6 +32,11 @@ class FakeUploadMediaUseCase:
 
 class FakeGetMediaUseCase:
     async def execute(self, query: GetMediaQuery) -> GetMediaResult:
+        raise NotImplementedError
+
+
+class FakeListMediaAssetsUseCase:
+    async def execute(self, query: ListMediaAssetsQuery) -> MediaAssetListResult:
         raise NotImplementedError
 
 

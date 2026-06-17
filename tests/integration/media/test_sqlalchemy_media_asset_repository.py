@@ -97,6 +97,47 @@ async def test_repository_soft_delete_excludes_asset_from_get_by_id(db_engine) -
 
 
 @pytest.mark.asyncio
+async def test_repository_list_media_assets_excludes_soft_deleted(db_engine) -> None:
+    session_factory = create_session_factory(db_engine)
+    active_asset = MediaAssetFactory.create(
+        id=uuid7(),
+        filename="active.png",
+        checksum="list-active-checksum",
+        created_at=datetime(2026, 1, 2, tzinfo=UTC),
+    )
+    deleted_asset = MediaAssetFactory.create(
+        id=uuid7(),
+        filename="deleted.png",
+        checksum="list-deleted-checksum",
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+    )
+
+    async with session_factory() as session:
+        repository = SqlAlchemyMediaAssetRepository(session)
+        await repository.save(active_asset)
+        await repository.save(deleted_asset)
+        await session.commit()
+
+    deleted_asset.soft_delete(at=datetime(2026, 2, 1, tzinfo=UTC))
+
+    async with session_factory() as session:
+        repository = SqlAlchemyMediaAssetRepository(session)
+        await repository.save(deleted_asset)
+        await session.commit()
+
+    from core.database.pagination import PageRequest
+
+    async with session_factory() as session:
+        repository = SqlAlchemyMediaAssetRepository(session)
+        page = await repository.list_media_assets(PageRequest(page=1, page_size=20))
+
+    assert page.total == 1
+    assert len(page.items) == 1
+    assert page.items[0].id == active_asset.id
+    assert page.items[0].filename == "active.png"
+
+
+@pytest.mark.asyncio
 async def test_repository_enforces_unique_checksum(db_engine) -> None:
     session_factory = create_session_factory(db_engine)
     first_asset = MediaAssetFactory.create(

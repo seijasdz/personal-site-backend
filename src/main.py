@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from core.config import load_settings
 from infra.bootstrap.ai_foundation import bootstrap_ai_foundation
@@ -122,6 +123,13 @@ def create_app() -> FastAPI:
             performance_monitor=get_performance_monitor_port(),
         )
     app.add_middleware(RequestContextMiddleware, settings=settings)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     register_auth_exception_handlers(app)
     register_media_exception_handlers(app)
     register_technology_exception_handlers(app)

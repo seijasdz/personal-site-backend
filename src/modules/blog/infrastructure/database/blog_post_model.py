@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     Enum,
+    ForeignKey,
     Index,
     Integer,
     String,
@@ -56,7 +57,11 @@ class BlogPostModel(Base):
     seo_meta: Mapped[dict] = mapped_column(JSONB, nullable=False)
     cover_media_id: Mapped[UUID | None] = mapped_column(Uuid, nullable=True)
     search_vector: Mapped[str | None] = mapped_column(TSVECTOR, nullable=True)
-    category_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    category_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("blog_categories.id", ondelete="CASCADE"),
+        nullable=False,
+    )
     created_by: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     updated_by: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

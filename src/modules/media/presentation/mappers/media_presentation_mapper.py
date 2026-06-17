@@ -3,8 +3,13 @@ from typing import Any
 from fastapi import HTTPException, UploadFile, status
 
 from modules.media.application.commands.upload_media_command import UploadMediaCommand
+from modules.media.application.dto.media_asset_list_results import MediaAssetListResult
 from modules.media.application.dto.upload_media_result import UploadMediaResult
-from modules.media.presentation.responses.media_responses import UploadMediaResponse
+from modules.media.presentation.responses.media_responses import (
+    MediaListItemResponse,
+    MediaListResponse,
+    UploadMediaResponse,
+)
 
 
 class MediaPresentationMapper:
@@ -57,4 +62,26 @@ class MediaPresentationMapper:
             size=result.size,
             checksum=result.checksum,
             created_at=result.created_at,
+        )
+
+    @staticmethod
+    def to_list_response(result: MediaAssetListResult) -> MediaListResponse:
+        return MediaListResponse(
+            items=[
+                MediaListItemResponse(
+                    media_id=item.media_id,
+                    filename=item.filename,
+                    mime_type=item.mime_type,
+                    size=item.size,
+                    width=item.width,
+                    height=item.height,
+                    alt_text=item.alt_text,
+                    created_at=item.created_at,
+                )
+                for item in result.items
+            ],
+            page=result.page,
+            page_size=result.page_size,
+            total=result.total,
+            pages=result.pages,
         )

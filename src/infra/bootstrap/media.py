@@ -17,6 +17,12 @@ from modules.media.application.use_cases.get_media_use_case import (
 from modules.media.application.use_cases.get_media_use_case import (
     RepositoryFactory as GetMediaRepositoryFactory,
 )
+from modules.media.application.use_cases.list_media_assets_use_case import (
+    ListMediaAssetsUseCase,
+)
+from modules.media.application.use_cases.list_media_assets_use_case import (
+    RepositoryFactory as ListMediaRepositoryFactory,
+)
 from modules.media.application.use_cases.upload_media_use_case import (
     RepositoryFactory as UploadMediaRepositoryFactory,
 )
@@ -78,4 +84,13 @@ def build_get_media_use_case() -> GetMediaUseCase:
         storage_port=get_storage_provider(),
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=cast(GetMediaRepositoryFactory, build_media_repository),
+    )
+
+
+def build_list_media_assets_use_case() -> ListMediaAssetsUseCase:
+    session_factory = create_session_factory()
+
+    return ListMediaAssetsUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=cast(ListMediaRepositoryFactory, build_media_repository),
     )

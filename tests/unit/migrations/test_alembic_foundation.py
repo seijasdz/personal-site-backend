@@ -49,4 +49,6 @@ def test_versions_directory_contains_identity_and_media_migrations() -> None:
         "k1a2b3c4d5e6_remove_publish_at_from_phase5_content.py",
         "l2b3c4d5e6f7_configuration_tables.py",
         "m3c4d5e6f7a8_restore_publish_at_on_phase5_content.py",
+        "n4d5e6f7a8b9_blog_post_tags_tag_cascade.py",
+        "o5e6f7a8b9c0_blog_posts_category_cascade.py",
     ]

@@ -6,6 +6,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.database.pagination import PageRequest, PaginatedResult
 from core.database.unit_of_work import UnitOfWork
 from core.events.domain_event import DomainEvent
 from core.events.event_dispatcher import EventDispatcher, EventHandler
@@ -85,6 +86,27 @@ class FakeMediaAssetRepository(MediaAssetRepository):
         if asset is None or asset.is_deleted:
             return None
         return asset
+
+    async def list_media_assets(
+        self,
+        page_request: PageRequest,
+    ) -> PaginatedResult[MediaAsset]:
+        assets = [
+            asset
+            for asset in self.saved_assets.values()
+            if not asset.is_deleted
+        ]
+        assets.sort(key=lambda item: (-item.created_at.timestamp(), item.filename))
+        total = len(assets)
+        start = page_request.offset
+        end = start + page_request.limit
+        page_items = assets[start:end]
+        return PaginatedResult(
+            items=page_items,
+            page=page_request.page,
+            page_size=page_request.page_size,
+            total=total,
+        )
 
     async def save(self, media_asset: MediaAsset) -> None:
         if self.fail_save:

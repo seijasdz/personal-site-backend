@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -8,6 +8,7 @@ from core.database.pagination import PageRequest, PaginatedResult
 from modules.blog.domain.entities.blog_tag import BlogTag
 from modules.blog.domain.exceptions.blog_errors import DuplicateBlogTagSlugError
 from modules.blog.domain.repositories.blog_tag_repository import BlogTagRepository
+from modules.blog.infrastructure.database.blog_join_models import BlogPostTagModel
 from modules.blog.infrastructure.database.blog_tag_model import BlogTagModel
 from modules.blog.infrastructure.mappers.blog_tag_mapper import BlogTagMapper
 
@@ -67,6 +68,9 @@ class SqlAlchemyBlogTagRepository(BlogTagRepository):
     async def delete(self, tag_id: UUID) -> None:
         model = await self._session.get(BlogTagModel, tag_id)
         if model is not None:
+            await self._session.execute(
+                delete(BlogPostTagModel).where(BlogPostTagModel.tag_id == tag_id)
+            )
             await self._session.delete(model)
             await self._session.flush()
 

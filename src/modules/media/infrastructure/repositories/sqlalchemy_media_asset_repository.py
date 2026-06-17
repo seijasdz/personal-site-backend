@@ -1,9 +1,10 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.database.pagination import PageRequest, PaginatedResult
 from modules.media.domain.entities.media_asset import MediaAsset
 from modules.media.domain.exceptions.media_errors import DuplicateMediaChecksumError
 from modules.media.domain.repositories.media_asset_repository import (
@@ -27,6 +28,33 @@ class SqlAlchemyMediaAssetRepository(MediaAssetRepository):
         if model is None:
             return None
         return MediaAssetMapper.to_domain(model)
+
+    async def list_media_assets(
+        self,
+        page_request: PageRequest,
+    ) -> PaginatedResult[MediaAsset]:
+        conditions = [MediaAssetModel.deleted_at.is_(None)]
+        count_statement = (
+            select(func.count()).select_from(MediaAssetModel).where(*conditions)
+        )
+        total = int((await self._session.execute(count_statement)).scalar_one())
+
+        statement = (
+            select(MediaAssetModel)
+            .where(*conditions)
+            .order_by(MediaAssetModel.created_at.desc(), MediaAssetModel.filename.asc())
+            .offset(page_request.offset)
+            .limit(page_request.limit)
+        )
+        result = await self._session.execute(statement)
+        items = [MediaAssetMapper.to_domain(model) for model in result.scalars().all()]
+
+        return PaginatedResult(
+            items=items,
+            page=page_request.page,
+            page_size=page_request.page_size,
+            total=total,
+        )
 
     async def save(self, media_asset: MediaAsset) -> None:
         try:

@@ -3,6 +3,12 @@ from pathlib import Path
 from typing import Any, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
+
+from core.config.auth_cookie import (
+    AuthRefreshTokenCookieSameSite,
+    normalize_auth_refresh_token_cookie_samesite,
+    resolve_auth_refresh_token_cookie_secure,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from core.ai.mode import AIMode
@@ -49,6 +55,13 @@ class Settings(BaseSettings):
     jwt_verifying_key_path: Path
     jwt_access_token_ttl_seconds: int = Field(default=900)
     jwt_refresh_token_ttl_seconds: int = Field(default=604_800)
+    auth_refresh_token_cookie_name: str = Field(default="refresh_token")
+    auth_refresh_token_cookie_path: str = Field(default="/")
+    auth_refresh_token_cookie_samesite: AuthRefreshTokenCookieSameSite = Field(
+        default="lax"
+    )
+    auth_refresh_token_cookie_secure: bool | None = Field(default=None)
+    auth_refresh_token_cookie_domain: str | None = Field(default=None)
     jwt_issuer: str = Field(default="cmd-portfolio-backend")
     jwt_audience: str = Field(default="cmd-portfolio-api")
     storage_endpoint: str
@@ -158,6 +171,22 @@ class Settings(BaseSettings):
             field_name="JWT_REFRESH_TOKEN_TTL_SECONDS",
         )
 
+    @field_validator("auth_refresh_token_cookie_samesite", mode="before")
+    @classmethod
+    def validate_auth_refresh_token_cookie_samesite_field(
+        cls,
+        value: object,
+    ) -> AuthRefreshTokenCookieSameSite:
+        return normalize_auth_refresh_token_cookie_samesite(value)
+
+    @field_validator("auth_refresh_token_cookie_path", mode="before")
+    @classmethod
+    def validate_auth_refresh_token_cookie_path_field(cls, value: object) -> str:
+        normalized = str(value).strip()
+        if not normalized.startswith("/"):
+            raise ValueError("AUTH_REFRESH_TOKEN_COOKIE_PATH must start with '/'.")
+        return normalized
+
     @field_validator("storage_endpoint", mode="before")
     @classmethod
     def validate_storage_endpoint_field(cls, value: object) -> str:
@@ -222,6 +251,14 @@ class Settings(BaseSettings):
     def validate_environment_constraints(self) -> Self:
         if self.app_env == Environment.PRODUCTION and self.debug:
             raise ValueError("DEBUG must be disabled in production")
+        resolved_secure = resolve_auth_refresh_token_cookie_secure(
+            app_env=self.app_env,
+            configured=self.auth_refresh_token_cookie_secure,
+        )
+        if self.auth_refresh_token_cookie_samesite == "none" and not resolved_secure:
+            raise ValueError(
+                "AUTH_REFRESH_TOKEN_COOKIE_SECURE must be true when SameSite is none."
+            )
         return self
 
 
