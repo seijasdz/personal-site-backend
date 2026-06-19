@@ -50,6 +50,9 @@ from modules.blog.presentation.routers.admin_blog_tag_router import (
 from modules.certifications.presentation.exception_handlers import (
     register_certification_exception_handlers,
 )
+from modules.certifications.presentation.public.routers.public_certification_router import (  # noqa: E501
+    router as public_certification_router,
+)
 from modules.certifications.presentation.routers.admin_certification_router import (
     router as admin_certification_router,
 )
@@ -160,6 +163,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_experience_router, prefix="/api/v1")
     app.include_router(public_experience_router, prefix="/api/v1")
     app.include_router(admin_certification_router, prefix="/api/v1")
+    app.include_router(public_certification_router, prefix="/api/v1")
     app.include_router(admin_project_router, prefix="/api/v1")
     app.include_router(admin_blog_category_router, prefix="/api/v1")
     app.include_router(admin_blog_tag_router, prefix="/api/v1")

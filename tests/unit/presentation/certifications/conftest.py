@@ -16,12 +16,24 @@ from modules.certifications.application.commands.certification_commands import (
 from modules.certifications.application.dto.certification_results import (
     CertificationResult,
 )
+from modules.certifications.application.dto.public_certification_results import (
+    PublicCertificationListResult,
+)
 from modules.certifications.application.queries.certification_queries import (
     GetCertificationQuery,
     ListCertificationsQuery,
 )
+from modules.certifications.application.queries.public_certification_queries import (
+    ListPublicCertificationsQuery,
+)
 from modules.certifications.presentation.exception_handlers import (
     register_certification_exception_handlers,
+)
+from modules.certifications.presentation.public.dependencies.public_certification_dependencies import (  # noqa: E501
+    get_list_public_certifications_use_case,
+)
+from modules.certifications.presentation.public.routers.public_certification_router import (  # noqa: E501
+    router as public_certification_router,
 )
 from modules.certifications.presentation.routers.admin_certification_router import (
     router,
@@ -40,6 +52,14 @@ class FakeGetCertificationUseCase:
 
 class FakeListCertificationsUseCase:
     async def execute(self, query: ListCertificationsQuery):
+        raise NotImplementedError
+
+
+class FakeListPublicCertificationsUseCase:
+    async def execute(
+        self,
+        query: ListPublicCertificationsQuery,
+    ) -> PublicCertificationListResult:
         raise NotImplementedError
 
 
@@ -87,3 +107,14 @@ def authenticated_certification_client(
     authenticated_certification_app: FastAPI,
 ) -> TestClient:
     return TestClient(authenticated_certification_app)
+
+
+@pytest.fixture
+def public_certification_app(certification_app: FastAPI) -> FastAPI:
+    certification_app.include_router(public_certification_router, prefix="/api/v1")
+    return certification_app
+
+
+@pytest.fixture
+def public_certification_client(public_certification_app: FastAPI) -> TestClient:
+    return TestClient(public_certification_app)

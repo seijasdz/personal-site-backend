@@ -9,6 +9,9 @@ from modules.certifications.application.use_cases.certification_query_use_cases 
     GetCertificationUseCase,
     ListCertificationsUseCase,
 )
+from modules.certifications.application.use_cases.public_certification_use_cases import (
+    ListPublicCertificationsUseCase,
+)
 from modules.certifications.application.use_cases.create_certification_use_case import (
     CreateCertificationUseCase,
     RepositoryFactory,
@@ -103,4 +106,34 @@ def build_list_certifications_use_case() -> ListCertificationsUseCase:
     return ListCertificationsUseCase(
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_certification_repository_factory(),
+    )
+
+
+def build_public_certification_read_repository(session: AsyncSession):
+    from modules.certifications.infrastructure.repositories.sqlalchemy_public_certification_read_repository import (  # noqa: E501
+        SqlAlchemyPublicCertificationReadRepository,
+    )
+
+    return SqlAlchemyPublicCertificationReadRepository(session)
+
+
+def _public_certification_read_repository_factory():
+    from collections.abc import Callable
+    from typing import cast
+
+    from modules.certifications.domain.repositories.public_certification_read_repository import (  # noqa: E501
+        PublicCertificationReadRepository,
+    )
+
+    return cast(
+        Callable[[object], PublicCertificationReadRepository],
+        build_public_certification_read_repository,
+    )
+
+
+def build_list_public_certifications_use_case() -> ListPublicCertificationsUseCase:
+    session_factory = get_session_factory()
+    return ListPublicCertificationsUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_certification_read_repository_factory(),
     )
