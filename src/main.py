@@ -65,6 +65,9 @@ from modules.configuration.presentation.routers.admin_configuration_router impor
 from modules.experience.presentation.exception_handlers import (
     register_experience_exception_handlers,
 )
+from modules.experience.presentation.public.routers.public_experience_router import (
+    router as public_experience_router,
+)
 from modules.experience.presentation.routers.admin_experience_router import (
     router as admin_experience_router,
 )
@@ -155,6 +158,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_technology_router, prefix="/api/v1")
     app.include_router(admin_service_router, prefix="/api/v1")
     app.include_router(admin_experience_router, prefix="/api/v1")
+    app.include_router(public_experience_router, prefix="/api/v1")
     app.include_router(admin_certification_router, prefix="/api/v1")
     app.include_router(admin_project_router, prefix="/api/v1")
     app.include_router(admin_blog_category_router, prefix="/api/v1")

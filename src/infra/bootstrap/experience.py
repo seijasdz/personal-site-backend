@@ -16,6 +16,9 @@ from modules.experience.application.use_cases.experience_query_use_cases import 
     GetExperienceEntryUseCase,
     ListExperienceEntriesUseCase,
 )
+from modules.experience.application.use_cases.public_experience_use_cases import (
+    ListPublicExperiencesUseCase,
+)
 from modules.experience.application.use_cases.update_experience_entry_use_case import (
     UpdateExperienceEntryUseCase,
 )
@@ -105,4 +108,34 @@ def build_list_experience_entries_use_case() -> ListExperienceEntriesUseCase:
     return ListExperienceEntriesUseCase(
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_experience_repository_factory(),
+    )
+
+
+def build_public_experience_read_repository(session: AsyncSession):
+    from modules.experience.infrastructure.repositories.sqlalchemy_public_experience_read_repository import (  # noqa: E501
+        SqlAlchemyPublicExperienceReadRepository,
+    )
+
+    return SqlAlchemyPublicExperienceReadRepository(session)
+
+
+def _public_experience_read_repository_factory():
+    from collections.abc import Callable
+    from typing import cast
+
+    from modules.experience.domain.repositories.public_experience_read_repository import (  # noqa: E501
+        PublicExperienceReadRepository,
+    )
+
+    return cast(
+        Callable[[object], PublicExperienceReadRepository],
+        build_public_experience_read_repository,
+    )
+
+
+def build_list_public_experiences_use_case() -> ListPublicExperiencesUseCase:
+    session_factory = get_session_factory()
+    return ListPublicExperiencesUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_experience_read_repository_factory(),
     )
