@@ -25,6 +25,7 @@ class PublicCertificationApplicationMapper:
             credential_url=read_model.credential_url,
             is_featured=read_model.is_featured,
             badge_media_id=read_model.badge_media_id,
+            badge_key=read_model.badge_key,
             technologies=[
                 PublicCertificationTechnologyResult(
                     technology_id=technology.technology_id,

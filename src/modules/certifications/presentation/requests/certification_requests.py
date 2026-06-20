@@ -21,6 +21,7 @@ class CreateCertificationRequest(BaseModel):
     credential_id: str | None = Field(default=None, max_length=255)
     credential_url: str | None = None
     badge_media_id: UUID | None = None
+    badge_key: str | None = Field(default=None, max_length=255)
     technologies: list[CertificationTechnologyRequest] = Field(default_factory=list)
 
     @field_validator("badge_media_id", mode="before")
@@ -39,6 +40,7 @@ class UpdateCertificationRequest(BaseModel):
     credential_id: str | None = Field(default=None, max_length=255)
     credential_url: str | None = None
     badge_media_id: UUID | None = None
+    badge_key: str | None = Field(default=None, max_length=255)
     technologies: list[CertificationTechnologyRequest] = Field(default_factory=list)
 
     @field_validator("badge_media_id", mode="before")

@@ -21,6 +21,7 @@ class CreateCertificationCommand:
     credential_id: str | None = None
     credential_url: str | None = None
     badge_media_id: UUID | None = None
+    badge_key: str | None = None
     technologies: list[CertificationTechnologyCommand] | None = None
 
 
@@ -37,6 +38,7 @@ class UpdateCertificationCommand:
     credential_id: str | None = None
     credential_url: str | None = None
     badge_media_id: UUID | None = None
+    badge_key: str | None = None
     technologies: list[CertificationTechnologyCommand] | None = None
 
 

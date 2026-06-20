@@ -74,6 +74,7 @@ def test_create_certification_returns_created_response(
             credential_url=None,
             is_featured=True,
             badge_media_id=None,
+            badge_key=None,
             technologies=[],
             created_by=current_user.id,
             updated_by=current_user.id,
@@ -230,6 +231,7 @@ def test_list_certifications_returns_paginated_response(
                     issued_at=date(2024, 6, 1),
                     expires_at=None,
                     is_featured=True,
+                    badge_key="aws-solutions-architect",
                     created_at=created_at,
                     updated_at=created_at,
                 )

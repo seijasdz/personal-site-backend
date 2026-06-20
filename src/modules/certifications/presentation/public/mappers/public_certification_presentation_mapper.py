@@ -26,6 +26,7 @@ class PublicCertificationPresentationMapper:
                     credential_url=item.credential_url,
                     is_featured=item.is_featured,
                     badge_media_id=item.badge_media_id,
+                    badge_key=item.badge_key,
                     technologies=[
                         PublicCertificationTechnologyResponse(
                             technology_id=technology.technology_id,

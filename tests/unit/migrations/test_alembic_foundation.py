@@ -54,4 +54,5 @@ def test_versions_directory_contains_identity_and_media_migrations() -> None:
         "p6f7a8b9c0d1_media_publication_status.py",
         "q7a8b9c0d1e2_site_settings_owner_media_id.py",
         "r8b9c0d1e2f3_site_settings_owner_links.py",
+        "s9c0d1e2f3a4_certifications_badge_key.py",
     ]

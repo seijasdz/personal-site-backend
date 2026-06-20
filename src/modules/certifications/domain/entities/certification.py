@@ -26,6 +26,7 @@ class Certification:
         credential_url: str | None,
         is_featured: bool,
         badge_media_id: UUID | None,
+        badge_key: str | None,
         technologies: list[CertificationTechnologyLink],
         created_by: UUID,
         updated_by: UUID,
@@ -42,6 +43,7 @@ class Certification:
         self._credential_url = _normalize_optional_text(credential_url)
         self._is_featured = is_featured
         self._badge_media_id = badge_media_id
+        self._badge_key = _normalize_optional_text(badge_key)
         self._technologies = _normalize_technologies(technologies)
         self._created_by = created_by
         self._updated_by = updated_by
@@ -64,6 +66,7 @@ class Certification:
         credential_id: str | None = None,
         credential_url: str | None = None,
         badge_media_id: UUID | None = None,
+        badge_key: str | None = None,
         technologies: list[CertificationTechnologyLink] | None = None,
     ) -> Certification:
         return cls(
@@ -77,6 +80,7 @@ class Certification:
             credential_url=credential_url,
             is_featured=is_featured,
             badge_media_id=badge_media_id,
+            badge_key=badge_key,
             technologies=technologies or [],
             created_by=created_by,
             updated_by=created_by,
@@ -125,6 +129,10 @@ class Certification:
         return self._badge_media_id
 
     @property
+    def badge_key(self) -> str | None:
+        return self._badge_key
+
+    @property
     def technologies(self) -> list[CertificationTechnologyLink]:
         return list(self._technologies)
 
@@ -158,6 +166,7 @@ class Certification:
         credential_id: str | None = None,
         credential_url: str | None = None,
         badge_media_id: UUID | None = None,
+        badge_key: str | None = None,
         technologies: list[CertificationTechnologyLink] | None = None,
     ) -> None:
         self._title = _normalize_required_text(title, "title")
@@ -169,6 +178,7 @@ class Certification:
         self._credential_url = _normalize_optional_text(credential_url)
         self._is_featured = is_featured
         self._badge_media_id = badge_media_id
+        self._badge_key = _normalize_optional_text(badge_key)
         self._technologies = _normalize_technologies(technologies or [])
         self._updated_by = updated_by
         self._updated_at = updated_at

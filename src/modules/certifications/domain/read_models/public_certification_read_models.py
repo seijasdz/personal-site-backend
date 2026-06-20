@@ -21,6 +21,7 @@ class PublicCertificationListItemReadModel:
     credential_url: str | None
     is_featured: bool
     badge_media_id: UUID | None
+    badge_key: str | None
     technologies: list[PublicCertificationTechnologyReadModel]
     created_at: datetime
     updated_at: datetime

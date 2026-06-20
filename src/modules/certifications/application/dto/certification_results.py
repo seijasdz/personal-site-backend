@@ -21,6 +21,7 @@ class CertificationResult:
     credential_url: str | None
     is_featured: bool
     badge_media_id: UUID | None
+    badge_key: str | None
     technologies: list[CertificationTechnologyResult]
     created_by: UUID
     updated_by: UUID
@@ -37,6 +38,7 @@ class CertificationListItemResult:
     issued_at: date
     expires_at: date | None
     is_featured: bool
+    badge_key: str | None
     created_at: datetime
     updated_at: datetime
 

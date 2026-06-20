@@ -67,6 +67,7 @@ async def test_list_public_certifications_returns_paginated_results() -> None:
                 credential_url="https://aws.amazon.com/verification",
                 is_featured=True,
                 badge_media_id=None,
+                badge_key="aws-solutions-architect",
                 technologies=[
                     PublicCertificationTechnologyReadModel(
                         technology_id=technology_id,
