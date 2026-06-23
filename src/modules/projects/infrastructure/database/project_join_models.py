@@ -50,3 +50,25 @@ class ProjectRelatedProjectModel(Base):
         primary_key=True,
     )
     display_order: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class ProjectGalleryMediaModel(Base):
+    __tablename__ = "project_gallery_media"
+    __table_args__ = (
+        CheckConstraint(
+            "display_order >= 0",
+            name="ck_project_gallery_media_display_order",
+        ),
+    )
+
+    project_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    media_id: Mapped[UUID] = mapped_column(
+        Uuid,
+        ForeignKey("media_assets.id"),
+        primary_key=True,
+    )
+    display_order: Mapped[int] = mapped_column(Integer, nullable=False)

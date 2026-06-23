@@ -8,6 +8,9 @@ from core.security.clock import Clock, SystemClock
 from modules.media.application.contracts.media_publication_port import (
     MediaPublicationPort,
 )
+from modules.media.application.publish_referenced_media import (
+    publish_project_media_for_published_content,
+)
 from modules.projects.application.commands.project_commands import PublishProjectCommand
 from modules.projects.application.dto.project_results import ProjectResult
 from modules.projects.application.exceptions.project_application_errors import (
@@ -59,9 +62,14 @@ class PublishProjectUseCase:
                 raise InvalidProjectOperationError(str(error)) from error
 
             await repository.save(project)
-            await self._media_publication_port.publish_referenced_media_in_session(
-                unit_of_work.session,
-                project.cover_media_id,
+            await publish_project_media_for_published_content(
+                media_publication_port=self._media_publication_port,
+                session=unit_of_work.session,
+                cover_media_id=project.cover_media_id,
+                gallery_media_ids=[
+                    link.media_id for link in project.gallery_media
+                ],
+                publication_status=project.publication_status,
             )
             await unit_of_work.commit()
 

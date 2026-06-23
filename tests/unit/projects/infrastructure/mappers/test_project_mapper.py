@@ -27,6 +27,7 @@ def test_mapper_round_trip() -> None:
         model,
         technology_models=[],
         related_project_models=[],
+        gallery_media_models=[],
     )
 
     assert loaded.id == project.id

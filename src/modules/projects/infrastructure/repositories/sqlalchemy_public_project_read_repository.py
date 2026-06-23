@@ -14,6 +14,7 @@ from modules.projects.domain.repositories.public_project_read_repository import 
     PublicProjectReadRepository,
 )
 from modules.projects.infrastructure.database.project_join_models import (
+    ProjectGalleryMediaModel,
     ProjectTechnologyModel,
 )
 from modules.projects.infrastructure.database.project_model import ProjectModel
@@ -43,7 +44,12 @@ class SqlAlchemyPublicProjectReadRepository(PublicProjectReadRepository):
             return None
 
         technology_models = await self._load_technology_models(model.id)
-        return map_detail_model(model, technology_models=technology_models)
+        gallery_media_models = await self._load_gallery_media_models(model.id)
+        return map_detail_model(
+            model,
+            technology_models=technology_models,
+            gallery_media_models=gallery_media_models,
+        )
 
     async def list_published(
         self,
@@ -89,6 +95,18 @@ class SqlAlchemyPublicProjectReadRepository(PublicProjectReadRepository):
             select(ProjectTechnologyModel)
             .where(ProjectTechnologyModel.project_id == project_id)
             .order_by(ProjectTechnologyModel.display_order.asc())
+        )
+        result = await self._session.execute(statement)
+        return list(result.scalars().all())
+
+    async def _load_gallery_media_models(
+        self,
+        project_id,
+    ) -> list[ProjectGalleryMediaModel]:
+        statement = (
+            select(ProjectGalleryMediaModel)
+            .where(ProjectGalleryMediaModel.project_id == project_id)
+            .order_by(ProjectGalleryMediaModel.display_order.asc())
         )
         result = await self._session.execute(statement)
         return list(result.scalars().all())

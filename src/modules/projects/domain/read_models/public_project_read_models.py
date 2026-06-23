@@ -20,6 +20,18 @@ class PublicProjectMetricReadModel:
 
 
 @dataclass(frozen=True)
+class PublicProjectSnapshotReadModel:
+    label: str
+    value: str
+
+
+@dataclass(frozen=True)
+class PublicProjectGalleryMediaReadModel:
+    media_id: UUID
+    display_order: int
+
+
+@dataclass(frozen=True)
 class PublicProjectTechnologyReadModel:
     technology_id: UUID
     display_order: int
@@ -39,6 +51,12 @@ class PublicProjectDetailReadModel:
     cover_media_id: UUID | None
     links: list[PublicProjectLinkReadModel]
     metrics: list[PublicProjectMetricReadModel]
+    gallery_media: list[PublicProjectGalleryMediaReadModel]
+    snapshot: list[PublicProjectSnapshotReadModel]
+    challenge: str | None
+    solution: str | None
+    outcome: str | None
+    architecture_notes: str | None
     technologies: list[PublicProjectTechnologyReadModel]
     created_at: datetime
     updated_at: datetime

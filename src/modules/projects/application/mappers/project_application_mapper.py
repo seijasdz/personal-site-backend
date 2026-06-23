@@ -1,27 +1,38 @@
 from modules.projects.application.commands.project_commands import (
+    ProjectGalleryMediaCommand,
     ProjectLinkCommand,
     ProjectMetricCommand,
     ProjectRelatedProjectCommand,
+    ProjectSnapshotCommand,
     ProjectTechnologyCommand,
 )
 from modules.projects.application.dto.project_results import (
+    ProjectGalleryMediaResult,
     ProjectLinkResult,
     ProjectListItemResult,
     ProjectListResult,
     ProjectMetricResult,
     ProjectRelatedProjectResult,
     ProjectResult,
+    ProjectSnapshotResult,
     ProjectTechnologyResult,
 )
 from modules.projects.domain.entities.project import Project
+from modules.projects.domain.value_objects.project_gallery_media_link import (
+    ProjectGalleryMediaLink,
+)
 from modules.projects.domain.value_objects.project_link import ProjectLink
 from modules.projects.domain.value_objects.project_metric import ProjectMetric
 from modules.projects.domain.value_objects.project_related_project_link import (
     ProjectRelatedProjectLink,
 )
+from modules.projects.domain.value_objects.project_snapshot_item import (
+    ProjectSnapshotItem,
+)
 from modules.projects.domain.value_objects.project_technology_link import (
     ProjectTechnologyLink,
 )
+from shared.domain.enums.project_link_type import ProjectLinkType
 from shared.value_objects.seo_meta import SeoMeta
 
 
@@ -48,6 +59,21 @@ class ProjectApplicationMapper:
                 ProjectMetricResult(label=metric.label, value=metric.value)
                 for metric in project.metrics
             ],
+            gallery_media=[
+                ProjectGalleryMediaResult(
+                    media_id=link.media_id,
+                    display_order=link.display_order,
+                )
+                for link in project.gallery_media
+            ],
+            snapshot=[
+                ProjectSnapshotResult(label=item.label, value=item.value)
+                for item in project.snapshot
+            ],
+            challenge=project.challenge,
+            solution=project.solution,
+            outcome=project.outcome,
+            architecture_notes=project.architecture_notes,
             technologies=[
                 ProjectTechnologyResult(
                     technology_id=link.technology_id,
@@ -107,7 +133,11 @@ class ProjectApplicationMapper:
         links: list[ProjectLinkCommand] | None,
     ) -> list[ProjectLink]:
         return [
-            ProjectLink(label=link.label, url=link.url, type=link.type)
+            ProjectLink(
+                label=link.label,
+                url=link.url,
+                type=_link_type_value(link.type),
+            )
             for link in links or []
         ]
 
@@ -118,6 +148,27 @@ class ProjectApplicationMapper:
         return [
             ProjectMetric(label=metric.label, value=metric.value)
             for metric in metrics or []
+        ]
+
+    @staticmethod
+    def to_snapshot_commands(
+        snapshot: list[ProjectSnapshotCommand] | None,
+    ) -> list[ProjectSnapshotItem]:
+        return [
+            ProjectSnapshotItem(label=item.label, value=item.value)
+            for item in snapshot or []
+        ]
+
+    @staticmethod
+    def to_gallery_media_links(
+        gallery_media: list[ProjectGalleryMediaCommand] | None,
+    ) -> list[ProjectGalleryMediaLink]:
+        return [
+            ProjectGalleryMediaLink(
+                media_id=link.media_id,
+                display_order=link.display_order,
+            )
+            for link in gallery_media or []
         ]
 
     @staticmethod
@@ -147,3 +198,9 @@ class ProjectApplicationMapper:
     @staticmethod
     def resolve_seo_meta(seo_meta: SeoMeta | None) -> SeoMeta:
         return seo_meta or SeoMeta()
+
+
+def _link_type_value(link_type: ProjectLinkType | str) -> str:
+    if isinstance(link_type, ProjectLinkType):
+        return link_type.value
+    return link_type

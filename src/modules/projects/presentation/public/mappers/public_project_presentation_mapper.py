@@ -3,11 +3,13 @@ from modules.projects.application.dto.public_project_results import (
     PublicProjectResult,
 )
 from modules.projects.presentation.public.responses.public_project_responses import (
+    PublicProjectGalleryMediaResponse,
     PublicProjectLinkResponse,
     PublicProjectListItemResponse,
     PublicProjectListResponse,
     PublicProjectMetricResponse,
     PublicProjectResponse,
+    PublicProjectSnapshotResponse,
     PublicProjectTechnologyResponse,
     SeoMetaResponse,
 )
@@ -49,6 +51,21 @@ class PublicProjectPresentationMapper:
                 PublicProjectMetricResponse(label=metric.label, value=metric.value)
                 for metric in result.metrics
             ],
+            gallery_media=[
+                PublicProjectGalleryMediaResponse(
+                    media_id=link.media_id,
+                    display_order=link.display_order,
+                )
+                for link in result.gallery_media
+            ],
+            snapshot=[
+                PublicProjectSnapshotResponse(label=item.label, value=item.value)
+                for item in result.snapshot
+            ],
+            challenge=result.challenge,
+            solution=result.solution,
+            outcome=result.outcome,
+            architecture_notes=result.architecture_notes,
             technologies=[
                 PublicProjectTechnologyResponse(
                     technology_id=technology.technology_id,

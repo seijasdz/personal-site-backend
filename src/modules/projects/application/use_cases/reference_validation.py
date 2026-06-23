@@ -4,6 +4,7 @@ from modules.media.application.contracts.media_asset_existence_port import (
     MediaAssetExistencePort,
 )
 from modules.projects.application.commands.project_commands import (
+    ProjectGalleryMediaCommand,
     ProjectRelatedProjectCommand,
     ProjectTechnologyCommand,
 )
@@ -22,6 +23,7 @@ async def validate_project_references(
     *,
     project_id: UUID,
     cover_media_id: UUID | None,
+    gallery_media: list[ProjectGalleryMediaCommand] | None,
     technologies: list[ProjectTechnologyCommand] | None,
     related_projects: list[ProjectRelatedProjectCommand] | None,
     media_asset_existence_port: MediaAssetExistencePort,
@@ -31,6 +33,12 @@ async def validate_project_references(
     if cover_media_id is not None:
         if not await media_asset_existence_port.exists(cover_media_id):
             raise MediaReferenceNotFoundError("Referenced media asset was not found.")
+
+    for link in gallery_media or []:
+        if not await media_asset_existence_port.exists(link.media_id):
+            raise MediaReferenceNotFoundError(
+                f"Referenced gallery media asset was not found: {link.media_id!r}."
+            )
 
     for link in technologies or []:
         if not await technology_existence_port.exists(link.technology_id):

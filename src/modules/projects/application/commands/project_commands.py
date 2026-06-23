@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
+from shared.domain.enums.project_link_type import ProjectLinkType
 from shared.domain.enums.project_type import ProjectType
 from shared.value_objects.seo_meta import SeoMeta
 
@@ -10,13 +11,25 @@ from shared.value_objects.seo_meta import SeoMeta
 class ProjectLinkCommand:
     label: str
     url: str
-    type: str
+    type: ProjectLinkType | str
 
 
 @dataclass(frozen=True)
 class ProjectMetricCommand:
     label: str
     value: str
+
+
+@dataclass(frozen=True)
+class ProjectSnapshotCommand:
+    label: str
+    value: str
+
+
+@dataclass(frozen=True)
+class ProjectGalleryMediaCommand:
+    media_id: UUID
+    display_order: int
 
 
 @dataclass(frozen=True)
@@ -44,6 +57,12 @@ class CreateProjectCommand:
     cover_media_id: UUID | None = None
     links: list[ProjectLinkCommand] | None = None
     metrics: list[ProjectMetricCommand] | None = None
+    gallery_media: list[ProjectGalleryMediaCommand] | None = None
+    snapshot: list[ProjectSnapshotCommand] | None = None
+    challenge: str | None = None
+    solution: str | None = None
+    outcome: str | None = None
+    architecture_notes: str | None = None
     technologies: list[ProjectTechnologyCommand] | None = None
     related_projects: list[ProjectRelatedProjectCommand] | None = None
 
@@ -63,6 +82,12 @@ class UpdateProjectCommand:
     cover_media_id: UUID | None = None
     links: list[ProjectLinkCommand] | None = None
     metrics: list[ProjectMetricCommand] | None = None
+    gallery_media: list[ProjectGalleryMediaCommand] | None = None
+    snapshot: list[ProjectSnapshotCommand] | None = None
+    challenge: str | None = None
+    solution: str | None = None
+    outcome: str | None = None
+    architecture_notes: str | None = None
     technologies: list[ProjectTechnologyCommand] | None = None
     related_projects: list[ProjectRelatedProjectCommand] | None = None
 

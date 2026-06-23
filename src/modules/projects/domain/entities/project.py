@@ -4,20 +4,26 @@ from datetime import datetime
 from uuid import UUID
 
 from modules.projects.domain.exceptions.project_errors import (
+    DuplicateProjectGalleryMediaError,
     DuplicateProjectTechnologyError,
     DuplicateRelatedProjectError,
     InvalidProjectError,
     ProjectAlreadyDeletedError,
     SelfRelatedProjectError,
 )
+from modules.projects.domain.value_objects.project_gallery_media_link import (
+    ProjectGalleryMediaLink,
+)
 from modules.projects.domain.value_objects.project_link import ProjectLink
 from modules.projects.domain.value_objects.project_metric import ProjectMetric
 from modules.projects.domain.value_objects.project_related_project_link import (
     ProjectRelatedProjectLink,
 )
+from modules.projects.domain.value_objects.project_snapshot_item import ProjectSnapshotItem
 from modules.projects.domain.value_objects.project_technology_link import (
     ProjectTechnologyLink,
 )
+from shared.domain.enums.project_link_type import ProjectLinkType
 from shared.domain.enums.project_type import ProjectType
 from shared.domain.enums.publication_status import PublicationStatus
 from shared.value_objects.seo_meta import SeoMeta
@@ -40,6 +46,12 @@ class Project:
         cover_media_id: UUID | None,
         links: list[ProjectLink],
         metrics: list[ProjectMetric],
+        gallery_media: list[ProjectGalleryMediaLink],
+        snapshot: list[ProjectSnapshotItem],
+        challenge: str | None,
+        solution: str | None,
+        outcome: str | None,
+        architecture_notes: str | None,
         technologies: list[ProjectTechnologyLink],
         related_projects: list[ProjectRelatedProjectLink],
         created_by: UUID,
@@ -61,6 +73,12 @@ class Project:
         self._cover_media_id = cover_media_id
         self._links = _normalize_links(links)
         self._metrics = _normalize_metrics(metrics)
+        self._gallery_media = _normalize_gallery_media(gallery_media)
+        self._snapshot = _normalize_snapshot(snapshot)
+        self._challenge = _normalize_optional_text(challenge)
+        self._solution = _normalize_optional_text(solution)
+        self._outcome = _normalize_optional_text(outcome)
+        self._architecture_notes = _normalize_optional_text(architecture_notes)
         self._technologies = _normalize_technologies(technologies)
         self._related_projects = _normalize_related_projects(id, related_projects)
         self._created_by = created_by
@@ -87,6 +105,12 @@ class Project:
         cover_media_id: UUID | None = None,
         links: list[ProjectLink] | None = None,
         metrics: list[ProjectMetric] | None = None,
+        gallery_media: list[ProjectGalleryMediaLink] | None = None,
+        snapshot: list[ProjectSnapshotItem] | None = None,
+        challenge: str | None = None,
+        solution: str | None = None,
+        outcome: str | None = None,
+        architecture_notes: str | None = None,
         technologies: list[ProjectTechnologyLink] | None = None,
         related_projects: list[ProjectRelatedProjectLink] | None = None,
     ) -> Project:
@@ -107,6 +131,12 @@ class Project:
             cover_media_id=cover_media_id,
             links=links or [],
             metrics=metrics or [],
+            gallery_media=gallery_media or [],
+            snapshot=snapshot or [],
+            challenge=challenge,
+            solution=solution,
+            outcome=outcome,
+            architecture_notes=architecture_notes,
             technologies=technologies or [],
             related_projects=related_projects or [],
             created_by=created_by,
@@ -169,6 +199,30 @@ class Project:
         return list(self._metrics)
 
     @property
+    def gallery_media(self) -> list[ProjectGalleryMediaLink]:
+        return list(self._gallery_media)
+
+    @property
+    def snapshot(self) -> list[ProjectSnapshotItem]:
+        return list(self._snapshot)
+
+    @property
+    def challenge(self) -> str | None:
+        return self._challenge
+
+    @property
+    def solution(self) -> str | None:
+        return self._solution
+
+    @property
+    def outcome(self) -> str | None:
+        return self._outcome
+
+    @property
+    def architecture_notes(self) -> str | None:
+        return self._architecture_notes
+
+    @property
     def technologies(self) -> list[ProjectTechnologyLink]:
         return list(self._technologies)
 
@@ -216,6 +270,12 @@ class Project:
         cover_media_id: UUID | None = None,
         links: list[ProjectLink] | None = None,
         metrics: list[ProjectMetric] | None = None,
+        gallery_media: list[ProjectGalleryMediaLink] | None = None,
+        snapshot: list[ProjectSnapshotItem] | None = None,
+        challenge: str | None = None,
+        solution: str | None = None,
+        outcome: str | None = None,
+        architecture_notes: str | None = None,
         technologies: list[ProjectTechnologyLink] | None = None,
         related_projects: list[ProjectRelatedProjectLink] | None = None,
     ) -> None:
@@ -242,6 +302,12 @@ class Project:
         self._cover_media_id = cover_media_id
         self._links = _normalize_links(links or [])
         self._metrics = _normalize_metrics(metrics or [])
+        self._gallery_media = _normalize_gallery_media(gallery_media or [])
+        self._snapshot = _normalize_snapshot(snapshot or [])
+        self._challenge = _normalize_optional_text(challenge)
+        self._solution = _normalize_optional_text(solution)
+        self._outcome = _normalize_optional_text(outcome)
+        self._architecture_notes = _normalize_optional_text(architecture_notes)
         self._technologies = _normalize_technologies(technologies or [])
         self._related_projects = _normalize_related_projects(
             self._id,
@@ -296,18 +362,36 @@ def _normalize_required_text(value: str, field_name: str) -> str:
     return normalized
 
 
+def _normalize_optional_text(value: str | None) -> str | None:
+    if value is None:
+        return None
+    normalized = value.strip()
+    return normalized or None
+
+
 def _normalize_links(links: list[ProjectLink]) -> list[ProjectLink]:
     normalized: list[ProjectLink] = []
     for link in links:
         label = link.label.strip()
         url = link.url.strip()
-        link_type = link.type.strip()
-        if not label or not url or not link_type:
+        link_type = _normalize_link_type(link.type)
+        if not label or not url:
             raise InvalidProjectError(
-                "Project link label, url, and type must not be empty."
+                "Project link label and url must not be empty."
             )
         normalized.append(ProjectLink(label=label, url=url, type=link_type))
     return normalized
+
+
+def _normalize_link_type(value: str) -> str:
+    normalized = value.strip()
+    try:
+        return ProjectLinkType(normalized).value
+    except ValueError as error:
+        allowed = ", ".join(member.value for member in ProjectLinkType)
+        raise InvalidProjectError(
+            f"Invalid project link type: {normalized!r}. Allowed values: {allowed}."
+        ) from error
 
 
 def _normalize_metrics(metrics: list[ProjectMetric]) -> list[ProjectMetric]:
@@ -321,6 +405,32 @@ def _normalize_metrics(metrics: list[ProjectMetric]) -> list[ProjectMetric]:
             )
         normalized.append(ProjectMetric(label=label, value=value))
     return normalized
+
+
+def _normalize_snapshot(snapshot: list[ProjectSnapshotItem]) -> list[ProjectSnapshotItem]:
+    normalized: list[ProjectSnapshotItem] = []
+    for item in snapshot:
+        label = item.label.strip()
+        value = item.value.strip()
+        if not label or not value:
+            raise InvalidProjectError(
+                "Project snapshot label and value must not be empty."
+            )
+        normalized.append(ProjectSnapshotItem(label=label, value=value))
+    return normalized
+
+
+def _normalize_gallery_media(
+    gallery_media: list[ProjectGalleryMediaLink],
+) -> list[ProjectGalleryMediaLink]:
+    seen: set[UUID] = set()
+    for link in gallery_media:
+        if link.media_id in seen:
+            raise DuplicateProjectGalleryMediaError(
+                "Duplicate gallery media assignments are not allowed."
+            )
+        seen.add(link.media_id)
+    return list(gallery_media)
 
 
 def _normalize_technologies(

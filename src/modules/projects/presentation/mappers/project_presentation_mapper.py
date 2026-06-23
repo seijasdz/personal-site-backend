@@ -4,9 +4,11 @@ from modules.projects.application.commands.project_commands import (
     ArchiveProjectCommand,
     CreateProjectCommand,
     DeleteProjectCommand,
+    ProjectGalleryMediaCommand,
     ProjectLinkCommand,
     ProjectMetricCommand,
     ProjectRelatedProjectCommand,
+    ProjectSnapshotCommand,
     ProjectTechnologyCommand,
     PublishProjectCommand,
     UpdateProjectCommand,
@@ -22,12 +24,14 @@ from modules.projects.presentation.requests.project_requests import (
     UpdateProjectRequest,
 )
 from modules.projects.presentation.responses.project_responses import (
+    ProjectGalleryMediaResponse,
     ProjectLinkResponse,
     ProjectListItemResponse,
     ProjectListResponse,
     ProjectMetricResponse,
     ProjectRelatedProjectResponse,
     ProjectResponse,
+    ProjectSnapshotResponse,
     ProjectTechnologyResponse,
     SeoMetaResponse,
 )
@@ -59,6 +63,21 @@ class ProjectPresentationMapper:
                 ProjectMetricCommand(label=metric.label, value=metric.value)
                 for metric in request.metrics
             ],
+            gallery_media=[
+                ProjectGalleryMediaCommand(
+                    media_id=link.media_id,
+                    display_order=link.display_order,
+                )
+                for link in request.gallery_media
+            ],
+            snapshot=[
+                ProjectSnapshotCommand(label=item.label, value=item.value)
+                for item in request.snapshot
+            ],
+            challenge=request.challenge,
+            solution=request.solution,
+            outcome=request.outcome,
+            architecture_notes=request.architecture_notes,
             technologies=[
                 ProjectTechnologyCommand(
                     technology_id=link.technology_id,
@@ -102,6 +121,21 @@ class ProjectPresentationMapper:
                 ProjectMetricCommand(label=metric.label, value=metric.value)
                 for metric in request.metrics
             ],
+            gallery_media=[
+                ProjectGalleryMediaCommand(
+                    media_id=link.media_id,
+                    display_order=link.display_order,
+                )
+                for link in request.gallery_media
+            ],
+            snapshot=[
+                ProjectSnapshotCommand(label=item.label, value=item.value)
+                for item in request.snapshot
+            ],
+            challenge=request.challenge,
+            solution=request.solution,
+            outcome=request.outcome,
+            architecture_notes=request.architecture_notes,
             technologies=[
                 ProjectTechnologyCommand(
                     technology_id=link.technology_id,
@@ -165,6 +199,21 @@ class ProjectPresentationMapper:
                 ProjectMetricResponse(label=metric.label, value=metric.value)
                 for metric in result.metrics
             ],
+            gallery_media=[
+                ProjectGalleryMediaResponse(
+                    media_id=link.media_id,
+                    display_order=link.display_order,
+                )
+                for link in result.gallery_media
+            ],
+            snapshot=[
+                ProjectSnapshotResponse(label=item.label, value=item.value)
+                for item in result.snapshot
+            ],
+            challenge=result.challenge,
+            solution=result.solution,
+            outcome=result.outcome,
+            architecture_notes=result.architecture_notes,
             technologies=[
                 ProjectTechnologyResponse(
                     technology_id=link.technology_id,

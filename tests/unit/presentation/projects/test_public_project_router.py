@@ -35,6 +35,40 @@ def test_public_project_routes_are_registered(public_project_client) -> None:
     assert "/api/v1/public/projects/{slug}/related" in paths
 
 
+def test_public_project_openapi_schema_includes_v2_fields(public_project_client) -> None:
+    schema = public_project_client.app.openapi()["components"]["schemas"][
+        "PublicProjectResponse"
+    ]["properties"]
+
+    assert "gallery_media" in schema
+    assert "snapshot" in schema
+    assert "challenge" in schema
+    assert "solution" in schema
+    assert "outcome" in schema
+    assert "architecture_notes" in schema
+
+
+def test_admin_project_openapi_schema_includes_v2_fields(
+    authenticated_project_client,
+) -> None:
+    schema = authenticated_project_client.app.openapi()["components"]["schemas"][
+        "ProjectResponse"
+    ]["properties"]
+
+    assert "gallery_media" in schema
+    assert "snapshot" in schema
+    assert "challenge" in schema
+    assert "solution" in schema
+    assert "outcome" in schema
+    assert "architecture_notes" in schema
+
+    link_type = authenticated_project_client.app.openapi()["components"]["schemas"][
+        "ProjectLinkType"
+    ]["enum"]
+    assert "github" in link_type
+    assert "demo" in link_type
+
+
 def test_list_public_projects_returns_paginated_response(
     public_project_app,
     public_project_client,

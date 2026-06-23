@@ -20,6 +20,18 @@ class PublicProjectMetricResult:
 
 
 @dataclass(frozen=True)
+class PublicProjectSnapshotResult:
+    label: str
+    value: str
+
+
+@dataclass(frozen=True)
+class PublicProjectGalleryMediaResult:
+    media_id: UUID
+    display_order: int
+
+
+@dataclass(frozen=True)
 class PublicProjectTechnologyResult:
     technology_id: UUID
     display_order: int
@@ -39,6 +51,12 @@ class PublicProjectResult:
     cover_media_id: UUID | None
     links: list[PublicProjectLinkResult]
     metrics: list[PublicProjectMetricResult]
+    gallery_media: list[PublicProjectGalleryMediaResult]
+    snapshot: list[PublicProjectSnapshotResult]
+    challenge: str | None
+    solution: str | None
+    outcome: str | None
+    architecture_notes: str | None
     technologies: list[PublicProjectTechnologyResult]
     created_at: datetime
     updated_at: datetime

@@ -3,10 +3,16 @@ from uuid import UUID, uuid4
 
 from core.uuid7 import uuid7
 from modules.projects.domain.entities.project import Project
+from modules.projects.domain.value_objects.project_gallery_media_link import (
+    ProjectGalleryMediaLink,
+)
 from modules.projects.domain.value_objects.project_link import ProjectLink
 from modules.projects.domain.value_objects.project_metric import ProjectMetric
 from modules.projects.domain.value_objects.project_related_project_link import (
     ProjectRelatedProjectLink,
+)
+from modules.projects.domain.value_objects.project_snapshot_item import (
+    ProjectSnapshotItem,
 )
 from modules.projects.domain.value_objects.project_technology_link import (
     ProjectTechnologyLink,
@@ -33,6 +39,12 @@ class ProjectFactory:
         cover_media_id: UUID | None = None,
         links: list[ProjectLink] | None = None,
         metrics: list[ProjectMetric] | None = None,
+        gallery_media: list[ProjectGalleryMediaLink] | None = None,
+        snapshot: list[ProjectSnapshotItem] | None = None,
+        challenge: str | None = None,
+        solution: str | None = None,
+        outcome: str | None = None,
+        architecture_notes: str | None = None,
         technologies: list[ProjectTechnologyLink] | None = None,
         related_projects: list[ProjectRelatedProjectLink] | None = None,
         created_by: UUID | None = None,
@@ -57,6 +69,12 @@ class ProjectFactory:
             cover_media_id=cover_media_id,
             links=links or [],
             metrics=metrics or [],
+            gallery_media=gallery_media or [],
+            snapshot=snapshot or [],
+            challenge=challenge,
+            solution=solution,
+            outcome=outcome,
+            architecture_notes=architecture_notes,
             technologies=technologies or [],
             related_projects=related_projects or [],
             created_by=actor_id,

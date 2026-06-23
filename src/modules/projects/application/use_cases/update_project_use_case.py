@@ -12,7 +12,7 @@ from modules.media.application.contracts.media_publication_port import (
     MediaPublicationPort,
 )
 from modules.media.application.publish_referenced_media import (
-    publish_cover_media_for_published_content,
+    publish_project_media_for_published_content,
 )
 from modules.projects.application.commands.project_commands import UpdateProjectCommand
 from modules.projects.application.dto.project_results import ProjectResult
@@ -85,6 +85,7 @@ class UpdateProjectUseCase:
             await validate_project_references(
                 project_id=project.id,
                 cover_media_id=command.cover_media_id,
+                gallery_media=command.gallery_media,
                 technologies=command.technologies,
                 related_projects=command.related_projects,
                 media_asset_existence_port=self._media_asset_existence_port,
@@ -108,6 +109,16 @@ class UpdateProjectUseCase:
                     cover_media_id=command.cover_media_id,
                     links=ProjectApplicationMapper.to_link_commands(command.links),
                     metrics=ProjectApplicationMapper.to_metric_commands(command.metrics),
+                    gallery_media=ProjectApplicationMapper.to_gallery_media_links(
+                        command.gallery_media
+                    ),
+                    snapshot=ProjectApplicationMapper.to_snapshot_commands(
+                        command.snapshot
+                    ),
+                    challenge=command.challenge,
+                    solution=command.solution,
+                    outcome=command.outcome,
+                    architecture_notes=command.architecture_notes,
                     technologies=ProjectApplicationMapper.to_technology_links(
                         command.technologies
                     ),
@@ -119,10 +130,13 @@ class UpdateProjectUseCase:
                 raise InvalidProjectOperationError(str(error)) from error
 
             await repository.save(project)
-            await publish_cover_media_for_published_content(
+            await publish_project_media_for_published_content(
                 media_publication_port=self._media_publication_port,
                 session=unit_of_work.session,
                 cover_media_id=project.cover_media_id,
+                gallery_media_ids=[
+                    link.media_id for link in project.gallery_media
+                ],
                 publication_status=project.publication_status,
             )
             await unit_of_work.commit()

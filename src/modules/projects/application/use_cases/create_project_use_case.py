@@ -64,6 +64,7 @@ class CreateProjectUseCase:
             await validate_project_references(
                 project_id=project_id,
                 cover_media_id=command.cover_media_id,
+                gallery_media=command.gallery_media,
                 technologies=command.technologies,
                 related_projects=command.related_projects,
                 media_asset_existence_port=self._media_asset_existence_port,
@@ -86,6 +87,16 @@ class CreateProjectUseCase:
                     cover_media_id=command.cover_media_id,
                     links=ProjectApplicationMapper.to_link_commands(command.links),
                     metrics=ProjectApplicationMapper.to_metric_commands(command.metrics),
+                    gallery_media=ProjectApplicationMapper.to_gallery_media_links(
+                        command.gallery_media
+                    ),
+                    snapshot=ProjectApplicationMapper.to_snapshot_commands(
+                        command.snapshot
+                    ),
+                    challenge=command.challenge,
+                    solution=command.solution,
+                    outcome=command.outcome,
+                    architecture_notes=command.architecture_notes,
                     technologies=ProjectApplicationMapper.to_technology_links(
                         command.technologies
                     ),

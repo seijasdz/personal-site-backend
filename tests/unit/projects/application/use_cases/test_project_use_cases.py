@@ -260,6 +260,40 @@ async def test_publish_project_publishes_cover_media(fixed_clock: FixedClock) ->
 
 
 @pytest.mark.asyncio
+async def test_publish_project_publishes_gallery_media(fixed_clock: FixedClock) -> None:
+    from modules.projects.domain.value_objects.project_gallery_media_link import (
+        ProjectGalleryMediaLink,
+    )
+
+    cover_media_id = uuid4()
+    gallery_media_id = uuid4()
+    project = ProjectFactory.create_draft(
+        cover_media_id=cover_media_id,
+        gallery_media=[
+            ProjectGalleryMediaLink(media_id=gallery_media_id, display_order=0),
+        ],
+    )
+    repository = FakeProjectRepository(projects={project.id: project})
+    media_publication_port = FakeMediaPublicationPort()
+    use_case = PublishProjectUseCase(
+        unit_of_work_factory=fake_unit_of_work_factory(FakeUnitOfWork()),
+        repository_factory=fake_repository_factory(repository),
+        event_dispatcher=FakeEventDispatcher(),
+        media_publication_port=media_publication_port,
+        clock=fixed_clock,
+    )
+
+    await use_case.execute(
+        PublishProjectCommand(project_id=project.id, actor_id=uuid4())
+    )
+
+    assert media_publication_port.published_media_ids == [
+        cover_media_id,
+        gallery_media_id,
+    ]
+
+
+@pytest.mark.asyncio
 async def test_archive_project_dispatches_event(fixed_clock: FixedClock) -> None:
     project = ProjectFactory.create_published()
     repository = FakeProjectRepository(projects={project.id: project})

@@ -201,11 +201,60 @@ def test_project_normalizes_links_and_metrics() -> None:
             ProjectLink(
                 label=" GitHub ",
                 url=" https://github.com ",
-                type=" Repo ",
+                type="github",
             )
         ],
         metrics=[ProjectMetric(label=" Latency ", value=" 40% ")],
     )
 
     assert project.links[0].label == "GitHub"
+    assert project.links[0].type == "github"
     assert project.metrics[0].value == "40%"
+
+
+def test_project_rejects_invalid_link_type() -> None:
+    with pytest.raises(InvalidProjectError, match="Invalid project link type"):
+        ProjectFactory.create(
+            links=[
+                ProjectLink(
+                    label="GitHub",
+                    url="https://github.com",
+                    type="invalid-type",
+                )
+            ],
+        )
+
+
+def test_project_normalizes_snapshot_and_optional_text_fields() -> None:
+    from modules.projects.domain.value_objects.project_snapshot_item import (
+        ProjectSnapshotItem,
+    )
+
+    project = ProjectFactory.create(
+        snapshot=[ProjectSnapshotItem(label=" Role ", value=" Lead Engineer ")],
+        challenge="  Problem statement  ",
+        architecture_notes="   ",
+    )
+
+    assert project.snapshot[0].label == "Role"
+    assert project.snapshot[0].value == "Lead Engineer"
+    assert project.challenge == "Problem statement"
+    assert project.architecture_notes is None
+
+
+def test_project_rejects_duplicate_gallery_media() -> None:
+    from modules.projects.domain.exceptions.project_errors import (
+        DuplicateProjectGalleryMediaError,
+    )
+    from modules.projects.domain.value_objects.project_gallery_media_link import (
+        ProjectGalleryMediaLink,
+    )
+
+    media_id = uuid4()
+    with pytest.raises(DuplicateProjectGalleryMediaError):
+        ProjectFactory.create(
+            gallery_media=[
+                ProjectGalleryMediaLink(media_id=media_id, display_order=0),
+                ProjectGalleryMediaLink(media_id=media_id, display_order=1),
+            ],
+        )

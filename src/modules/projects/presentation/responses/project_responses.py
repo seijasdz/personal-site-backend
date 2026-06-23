@@ -1,8 +1,11 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
+from modules.projects.presentation.schema_examples.project_schema_examples import (
+    PROJECT_RESPONSE_EXAMPLE,
+)
 from shared.domain.enums.project_type import ProjectType
 from shared.domain.enums.publication_status import PublicationStatus
 
@@ -21,8 +24,18 @@ class ProjectLinkResponse(BaseModel):
 
 
 class ProjectMetricResponse(BaseModel):
-    label: str
-    value: str
+    label: str = Field(description="Quantitative metric label.")
+    value: str = Field(description="Quantitative metric value.")
+
+
+class ProjectSnapshotResponse(BaseModel):
+    label: str = Field(description="Descriptive snapshot label.")
+    value: str = Field(description="Descriptive snapshot value.")
+
+
+class ProjectGalleryMediaResponse(BaseModel):
+    media_id: UUID
+    display_order: int
 
 
 class ProjectTechnologyResponse(BaseModel):
@@ -36,6 +49,8 @@ class ProjectRelatedProjectResponse(BaseModel):
 
 
 class ProjectResponse(BaseModel):
+    model_config = ConfigDict(json_schema_extra={"examples": [PROJECT_RESPONSE_EXAMPLE]})
+
     project_id: UUID
     title: str
     slug: str
@@ -49,6 +64,12 @@ class ProjectResponse(BaseModel):
     cover_media_id: UUID | None
     links: list[ProjectLinkResponse]
     metrics: list[ProjectMetricResponse]
+    gallery_media: list[ProjectGalleryMediaResponse]
+    snapshot: list[ProjectSnapshotResponse]
+    challenge: str | None
+    solution: str | None
+    outcome: str | None
+    architecture_notes: str | None
     technologies: list[ProjectTechnologyResponse]
     related_projects: list[ProjectRelatedProjectResponse]
     created_by: UUID

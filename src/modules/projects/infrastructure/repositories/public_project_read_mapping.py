@@ -1,11 +1,14 @@
 from modules.projects.domain.read_models.public_project_read_models import (
     PublicProjectDetailReadModel,
+    PublicProjectGalleryMediaReadModel,
     PublicProjectLinkReadModel,
     PublicProjectListItemReadModel,
     PublicProjectMetricReadModel,
+    PublicProjectSnapshotReadModel,
     PublicProjectTechnologyReadModel,
 )
 from modules.projects.infrastructure.database.project_join_models import (
+    ProjectGalleryMediaModel,
     ProjectTechnologyModel,
 )
 from modules.projects.infrastructure.database.project_model import ProjectModel
@@ -30,6 +33,7 @@ def map_detail_model(
     model: ProjectModel,
     *,
     technology_models: list[ProjectTechnologyModel],
+    gallery_media_models: list[ProjectGalleryMediaModel],
 ) -> PublicProjectDetailReadModel:
     seo_meta_data = model.seo_meta or {}
     return PublicProjectDetailReadModel(
@@ -63,6 +67,27 @@ def map_detail_model(
             )
             for metric in model.metrics or []
         ],
+        gallery_media=[
+            PublicProjectGalleryMediaReadModel(
+                media_id=link.media_id,
+                display_order=link.display_order,
+            )
+            for link in sorted(
+                gallery_media_models,
+                key=lambda item: item.display_order,
+            )
+        ],
+        snapshot=[
+            PublicProjectSnapshotReadModel(
+                label=item["label"],
+                value=item["value"],
+            )
+            for item in model.snapshot or []
+        ],
+        challenge=model.challenge,
+        solution=model.solution,
+        outcome=model.outcome,
+        architecture_notes=model.architecture_notes,
         technologies=[
             PublicProjectTechnologyReadModel(
                 technology_id=technology.technology_id,

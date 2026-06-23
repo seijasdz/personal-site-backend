@@ -1,9 +1,11 @@
 from modules.projects.application.dto.public_project_results import (
+    PublicProjectGalleryMediaResult,
     PublicProjectLinkResult,
     PublicProjectListItemResult,
     PublicProjectListResult,
     PublicProjectMetricResult,
     PublicProjectResult,
+    PublicProjectSnapshotResult,
     PublicProjectTechnologyResult,
 )
 from modules.projects.domain.read_models.public_project_read_models import (
@@ -41,6 +43,21 @@ class PublicProjectApplicationMapper:
                 PublicProjectMetricResult(label=metric.label, value=metric.value)
                 for metric in read_model.metrics
             ],
+            gallery_media=[
+                PublicProjectGalleryMediaResult(
+                    media_id=link.media_id,
+                    display_order=link.display_order,
+                )
+                for link in read_model.gallery_media
+            ],
+            snapshot=[
+                PublicProjectSnapshotResult(label=item.label, value=item.value)
+                for item in read_model.snapshot
+            ],
+            challenge=read_model.challenge,
+            solution=read_model.solution,
+            outcome=read_model.outcome,
+            architecture_notes=read_model.architecture_notes,
             technologies=[
                 PublicProjectTechnologyResult(
                     technology_id=technology.technology_id,

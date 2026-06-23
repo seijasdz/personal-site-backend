@@ -18,6 +18,10 @@ class DuplicateProjectTechnologyError(ProjectError):
     """Raised when duplicate technology assignments are provided."""
 
 
+class DuplicateProjectGalleryMediaError(ProjectError):
+    """Raised when duplicate gallery media assignments are provided."""
+
+
 class DuplicateRelatedProjectError(ProjectError):
     """Raised when duplicate related project assignments are provided."""
 

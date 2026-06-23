@@ -12,6 +12,7 @@ from modules.projects.domain.exceptions.project_errors import (
 )
 from modules.projects.domain.repositories.project_repository import ProjectRepository
 from modules.projects.infrastructure.database.project_join_models import (
+    ProjectGalleryMediaModel,
     ProjectRelatedProjectModel,
     ProjectTechnologyModel,
 )
@@ -104,10 +105,17 @@ class SqlAlchemyProjectRepository(ProjectRepository):
                     ProjectRelatedProjectModel.project_id == project.id
                 )
             )
+            await self._session.execute(
+                delete(ProjectGalleryMediaModel).where(
+                    ProjectGalleryMediaModel.project_id == project.id
+                )
+            )
             for technology_model in ProjectMapper.to_technology_models(project):
                 self._session.add(technology_model)
             for related_model in ProjectMapper.to_related_project_models(project):
                 self._session.add(related_model)
+            for gallery_model in ProjectMapper.to_gallery_media_models(project):
+                self._session.add(gallery_model)
             await self._session.flush()
         except IntegrityError as error:
             raise _map_integrity_error(error) from error
@@ -115,10 +123,12 @@ class SqlAlchemyProjectRepository(ProjectRepository):
     async def _to_domain(self, model: ProjectModel) -> Project:
         technology_models = await self._load_technology_models(model.id)
         related_project_models = await self._load_related_project_models(model.id)
+        gallery_media_models = await self._load_gallery_media_models(model.id)
         return ProjectMapper.to_domain(
             model,
             technology_models=technology_models,
             related_project_models=related_project_models,
+            gallery_media_models=gallery_media_models,
         )
 
     async def _load_technology_models(
@@ -137,6 +147,16 @@ class SqlAlchemyProjectRepository(ProjectRepository):
     ) -> list[ProjectRelatedProjectModel]:
         statement = select(ProjectRelatedProjectModel).where(
             ProjectRelatedProjectModel.project_id == project_id
+        )
+        result = await self._session.execute(statement)
+        return list(result.scalars().all())
+
+    async def _load_gallery_media_models(
+        self,
+        project_id: UUID,
+    ) -> list[ProjectGalleryMediaModel]:
+        statement = select(ProjectGalleryMediaModel).where(
+            ProjectGalleryMediaModel.project_id == project_id
         )
         result = await self._session.execute(statement)
         return list(result.scalars().all())

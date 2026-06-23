@@ -1,13 +1,20 @@
 from modules.projects.domain.entities.project import Project
+from modules.projects.domain.value_objects.project_gallery_media_link import (
+    ProjectGalleryMediaLink,
+)
 from modules.projects.domain.value_objects.project_link import ProjectLink
 from modules.projects.domain.value_objects.project_metric import ProjectMetric
 from modules.projects.domain.value_objects.project_related_project_link import (
     ProjectRelatedProjectLink,
 )
+from modules.projects.domain.value_objects.project_snapshot_item import (
+    ProjectSnapshotItem,
+)
 from modules.projects.domain.value_objects.project_technology_link import (
     ProjectTechnologyLink,
 )
 from modules.projects.infrastructure.database.project_join_models import (
+    ProjectGalleryMediaModel,
     ProjectRelatedProjectModel,
     ProjectTechnologyModel,
 )
@@ -22,10 +29,15 @@ class ProjectMapper:
         *,
         technology_models: list[ProjectTechnologyModel],
         related_project_models: list[ProjectRelatedProjectModel],
+        gallery_media_models: list[ProjectGalleryMediaModel],
     ) -> Project:
         technologies = sorted(technology_models, key=lambda item: item.display_order)
         related_projects = sorted(
             related_project_models,
+            key=lambda item: item.display_order,
+        )
+        gallery_media = sorted(
+            gallery_media_models,
             key=lambda item: item.display_order,
         )
         seo_meta_data = model.seo_meta or {}
@@ -58,6 +70,21 @@ class ProjectMapper:
                 ProjectMetric(label=metric["label"], value=metric["value"])
                 for metric in model.metrics or []
             ],
+            gallery_media=[
+                ProjectGalleryMediaLink(
+                    media_id=link.media_id,
+                    display_order=link.display_order,
+                )
+                for link in gallery_media
+            ],
+            snapshot=[
+                ProjectSnapshotItem(label=item["label"], value=item["value"])
+                for item in model.snapshot or []
+            ],
+            challenge=model.challenge,
+            solution=model.solution,
+            outcome=model.outcome,
+            architecture_notes=model.architecture_notes,
             technologies=[
                 ProjectTechnologyLink(
                     technology_id=link.technology_id,
@@ -95,6 +122,11 @@ class ProjectMapper:
             cover_media_id=entity.cover_media_id,
             links=_links_to_dict(entity.links),
             metrics=_metrics_to_dict(entity.metrics),
+            snapshot=_snapshot_to_dict(entity.snapshot),
+            challenge=entity.challenge,
+            solution=entity.solution,
+            outcome=entity.outcome,
+            architecture_notes=entity.architecture_notes,
             created_by=entity.created_by,
             updated_by=entity.updated_by,
             created_at=entity.created_at,
@@ -118,6 +150,11 @@ class ProjectMapper:
         model.cover_media_id = entity.cover_media_id
         model.links = _links_to_dict(entity.links)
         model.metrics = _metrics_to_dict(entity.metrics)
+        model.snapshot = _snapshot_to_dict(entity.snapshot)
+        model.challenge = entity.challenge
+        model.solution = entity.solution
+        model.outcome = entity.outcome
+        model.architecture_notes = entity.architecture_notes
         model.updated_by = entity.updated_by
         model.updated_at = entity.updated_at
         model.deleted_at = entity.deleted_at
@@ -128,7 +165,17 @@ class ProjectMapper:
         from sqlalchemy import func
 
         search_text = " ".join(
-            part for part in (model.title, model.summary, model.description) if part
+            part
+            for part in (
+                model.title,
+                model.summary,
+                model.description,
+                model.challenge,
+                model.solution,
+                model.outcome,
+                model.architecture_notes,
+            )
+            if part
         )
         model.search_vector = func.to_tsvector("english", search_text)
 
@@ -156,6 +203,17 @@ class ProjectMapper:
             for link in entity.related_projects
         ]
 
+    @staticmethod
+    def to_gallery_media_models(entity: Project) -> list[ProjectGalleryMediaModel]:
+        return [
+            ProjectGalleryMediaModel(
+                project_id=entity.id,
+                media_id=link.media_id,
+                display_order=link.display_order,
+            )
+            for link in entity.gallery_media
+        ]
+
 
 def _seo_meta_to_dict(seo_meta: SeoMeta) -> dict[str, str]:
     return {
@@ -172,3 +230,7 @@ def _links_to_dict(links: list[ProjectLink]) -> list[dict[str, str]]:
 
 def _metrics_to_dict(metrics: list[ProjectMetric]) -> list[dict[str, str]]:
     return [{"label": metric.label, "value": metric.value} for metric in metrics]
+
+
+def _snapshot_to_dict(snapshot: list[ProjectSnapshotItem]) -> list[dict[str, str]]:
+    return [{"label": item.label, "value": item.value} for item in snapshot]

@@ -115,6 +115,37 @@ async def test_repository_persists_technology_links(db_engine) -> None:
 
 
 @pytest.mark.asyncio
+async def test_repository_persists_gallery_media(db_engine) -> None:
+    from uuid import uuid4
+
+    from modules.projects.domain.value_objects.project_gallery_media_link import (
+        ProjectGalleryMediaLink,
+    )
+
+    session_factory = create_session_factory(db_engine)
+    media_id = uuid4()
+    project = ProjectFactory.create(
+        id=uuid7(),
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+        gallery_media=[ProjectGalleryMediaLink(media_id=media_id, display_order=1)],
+    )
+
+    async with session_factory() as session:
+        repository = SqlAlchemyProjectRepository(session)
+        await repository.save(project)
+        await session.commit()
+
+    async with session_factory() as session:
+        repository = SqlAlchemyProjectRepository(session)
+        loaded = await repository.get_by_id(project.id)
+
+    assert loaded is not None
+    assert len(loaded.gallery_media) == 1
+    assert loaded.gallery_media[0].media_id == media_id
+    assert loaded.gallery_media[0].display_order == 1
+
+
+@pytest.mark.asyncio
 async def test_repository_soft_delete_excludes_from_get_by_id(db_engine) -> None:
     session_factory = create_session_factory(db_engine)
     project = ProjectFactory.create(
