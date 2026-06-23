@@ -18,9 +18,19 @@ from modules.technologies.application.use_cases.create_technology_use_case impor
 from modules.technologies.application.use_cases.delete_technology_use_case import (
     DeleteTechnologyUseCase,
 )
+from modules.technologies.application.use_cases.public_technology_use_cases import (
+    GetPublicTechnologyBySlugUseCase,
+    ListPublicTechnologiesUseCase,
+)
 from modules.technologies.application.use_cases.technology_query_use_cases import (
     GetTechnologyUseCase,
     ListTechnologiesUseCase,
+)
+from modules.technologies.domain.repositories.public_technology_read_repository import (  # noqa: E501
+    PublicTechnologyReadRepository,
+)
+from modules.technologies.infrastructure.repositories.sqlalchemy_public_technology_read_repository import (  # noqa: E501
+    SqlAlchemyPublicTechnologyReadRepository,
 )
 from modules.technologies.application.use_cases.update_technology_use_case import (
     UpdateTechnologyUseCase,
@@ -45,6 +55,19 @@ def get_media_asset_existence_port() -> MediaAssetExistencePort:
 
 def build_technology_repository(session: AsyncSession) -> TechnologyRepository:
     return SqlAlchemyTechnologyRepository(session)
+
+
+def build_public_technology_read_repository(
+    session: AsyncSession,
+) -> PublicTechnologyReadRepository:
+    return SqlAlchemyPublicTechnologyReadRepository(session)
+
+
+def _public_technology_read_repository_factory():
+    return cast(
+        "Callable[[object], PublicTechnologyReadRepository]",
+        build_public_technology_read_repository,
+    )
 
 
 def _technology_repository_factory() -> RepositoryFactory:
@@ -90,4 +113,20 @@ def build_list_technologies_use_case() -> ListTechnologiesUseCase:
     return ListTechnologiesUseCase(
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_technology_repository_factory(),
+    )
+
+
+def build_list_public_technologies_use_case() -> ListPublicTechnologiesUseCase:
+    session_factory = get_session_factory()
+    return ListPublicTechnologiesUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_technology_read_repository_factory(),
+    )
+
+
+def build_get_public_technology_by_slug_use_case() -> GetPublicTechnologyBySlugUseCase:
+    session_factory = get_session_factory()
+    return GetPublicTechnologyBySlugUseCase(
+        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
+        repository_factory=_public_technology_read_repository_factory(),
     )

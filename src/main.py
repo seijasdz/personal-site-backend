@@ -112,6 +112,9 @@ from modules.services.presentation.routers.admin_service_router import (
 from modules.technologies.presentation.exception_handlers import (
     register_technology_exception_handlers,
 )
+from modules.technologies.presentation.public.routers.public_technology_router import (  # noqa: E501
+    router as public_technology_router,
+)
 from modules.technologies.presentation.routers.admin_technology_router import (
     router as admin_technology_router,
 )
@@ -159,6 +162,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_media_router, prefix="/api/v1")
     app.include_router(public_media_router, prefix="/api/v1")
     app.include_router(admin_technology_router, prefix="/api/v1")
+    app.include_router(public_technology_router, prefix="/api/v1")
     app.include_router(admin_service_router, prefix="/api/v1")
     app.include_router(admin_experience_router, prefix="/api/v1")
     app.include_router(public_experience_router, prefix="/api/v1")

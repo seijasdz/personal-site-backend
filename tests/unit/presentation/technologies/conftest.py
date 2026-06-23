@@ -13,13 +13,28 @@ from modules.auth.presentation.models.current_user import CurrentUser
 from modules.technologies.application.commands.technology_commands import (
     CreateTechnologyCommand,
 )
+from modules.technologies.application.dto.public_technology_results import (
+    PublicTechnologyListResult,
+    PublicTechnologyResult,
+)
 from modules.technologies.application.dto.technology_results import TechnologyResult
+from modules.technologies.application.queries.public_technology_queries import (
+    GetPublicTechnologyBySlugQuery,
+    ListPublicTechnologiesQuery,
+)
 from modules.technologies.application.queries.technology_queries import (
     GetTechnologyQuery,
     ListTechnologiesQuery,
 )
 from modules.technologies.presentation.exception_handlers import (
     register_technology_exception_handlers,
+)
+from modules.technologies.presentation.public.dependencies.public_technology_dependencies import (  # noqa: E501
+    get_get_public_technology_by_slug_use_case,
+    get_list_public_technologies_use_case,
+)
+from modules.technologies.presentation.public.routers.public_technology_router import (  # noqa: E501
+    router as public_technology_router,
 )
 from modules.technologies.presentation.routers.admin_technology_router import router
 
@@ -46,6 +61,22 @@ class FakeUpdateTechnologyUseCase:
 
 class FakeDeleteTechnologyUseCase:
     async def execute(self, command) -> None:
+        raise NotImplementedError
+
+
+class FakeListPublicTechnologiesUseCase:
+    async def execute(
+        self,
+        query: ListPublicTechnologiesQuery,
+    ) -> PublicTechnologyListResult:
+        raise NotImplementedError
+
+
+class FakeGetPublicTechnologyBySlugUseCase:
+    async def execute(
+        self,
+        query: GetPublicTechnologyBySlugQuery,
+    ) -> PublicTechnologyResult:
         raise NotImplementedError
 
 
@@ -88,3 +119,14 @@ def authenticated_technology_client(
     authenticated_technology_app: FastAPI,
 ) -> TestClient:
     return TestClient(authenticated_technology_app)
+
+
+@pytest.fixture
+def public_technology_app(technology_app: FastAPI) -> FastAPI:
+    technology_app.include_router(public_technology_router, prefix="/api/v1")
+    return technology_app
+
+
+@pytest.fixture
+def public_technology_client(public_technology_app: FastAPI) -> TestClient:
+    return TestClient(public_technology_app)
