@@ -30,6 +30,7 @@ class CertificationMapper:
             is_featured=model.is_featured,
             badge_media_id=model.badge_media_id,
             badge_key=model.badge_key,
+            badge_image_url=model.badge_image_url,
             technologies=[
                 CertificationTechnologyLink(
                     technology_id=link.technology_id,
@@ -57,6 +58,7 @@ class CertificationMapper:
             is_featured=entity.is_featured,
             badge_media_id=entity.badge_media_id,
             badge_key=entity.badge_key,
+            badge_image_url=entity.badge_image_url,
             created_by=entity.created_by,
             updated_by=entity.updated_by,
             created_at=entity.created_at,
@@ -75,6 +77,7 @@ class CertificationMapper:
         model.is_featured = entity.is_featured
         model.badge_media_id = entity.badge_media_id
         model.badge_key = entity.badge_key
+        model.badge_image_url = entity.badge_image_url
         model.updated_by = entity.updated_by
         model.updated_at = entity.updated_at
 

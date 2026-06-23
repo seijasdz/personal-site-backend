@@ -55,6 +55,7 @@ def test_list_public_certifications_returns_paginated_response(
                     is_featured=True,
                     badge_media_id=None,
                     badge_key="aws-solutions-architect",
+                    badge_image_url="https://cdn.example.com/badges/aws.png",
                     technologies=[
                         PublicCertificationTechnologyResult(
                             technology_id=technology_id,
@@ -90,6 +91,7 @@ def test_list_public_certifications_returns_paginated_response(
     assert body["items"][0]["title"] == "AWS Solutions Architect"
     assert body["items"][0]["slug"] == "aws-solutions-architect"
     assert body["items"][0]["badge_key"] == "aws-solutions-architect"
+    assert body["items"][0]["badge_image_url"] == "https://cdn.example.com/badges/aws.png"
     assert body["items"][0]["technologies"][0]["technology_id"] == str(
         technology_id
     )

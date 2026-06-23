@@ -41,6 +41,7 @@ class CertificationPresentationMapper:
             credential_url=request.credential_url,
             badge_media_id=request.badge_media_id,
             badge_key=request.badge_key,
+            badge_image_url=request.badge_image_url,
             technologies=_to_technology_commands(request.technologies),
         )
 
@@ -64,6 +65,7 @@ class CertificationPresentationMapper:
             credential_url=request.credential_url,
             badge_media_id=request.badge_media_id,
             badge_key=request.badge_key,
+            badge_image_url=request.badge_image_url,
             technologies=_to_technology_commands(request.technologies),
         )
 
@@ -92,6 +94,7 @@ class CertificationPresentationMapper:
             is_featured=result.is_featured,
             badge_media_id=result.badge_media_id,
             badge_key=result.badge_key,
+            badge_image_url=result.badge_image_url,
             technologies=[
                 CertificationTechnologyResponse(
                     technology_id=item.technology_id,
@@ -118,6 +121,7 @@ class CertificationPresentationMapper:
                     expires_at=item.expires_at,
                     is_featured=item.is_featured,
                     badge_key=item.badge_key,
+                    badge_image_url=item.badge_image_url,
                     created_at=item.created_at,
                     updated_at=item.updated_at,
                 )

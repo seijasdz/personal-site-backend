@@ -40,6 +40,7 @@ class CertificationApplicationMapper:
             is_featured=certification.is_featured,
             badge_media_id=certification.badge_media_id,
             badge_key=certification.badge_key,
+            badge_image_url=certification.badge_image_url,
             technologies=[
                 CertificationTechnologyResult(
                     technology_id=link.technology_id,
@@ -66,6 +67,7 @@ class CertificationApplicationMapper:
             expires_at=certification.expires_at,
             is_featured=certification.is_featured,
             badge_key=certification.badge_key,
+            badge_image_url=certification.badge_image_url,
             created_at=certification.created_at,
             updated_at=certification.updated_at,
         )

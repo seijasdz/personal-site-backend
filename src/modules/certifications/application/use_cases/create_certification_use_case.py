@@ -87,6 +87,7 @@ class CreateCertificationUseCase:
                 is_featured=command.is_featured,
                 badge_media_id=command.badge_media_id,
                 badge_key=command.badge_key,
+                badge_image_url=command.badge_image_url,
                 technologies=CertificationApplicationMapper.to_technology_links(
                     command.technologies
                 ),

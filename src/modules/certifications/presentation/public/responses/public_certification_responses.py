@@ -21,6 +21,7 @@ class PublicCertificationListItemResponse(BaseModel):
     is_featured: bool
     badge_media_id: UUID | None
     badge_key: str | None
+    badge_image_url: str | None
     technologies: list[PublicCertificationTechnologyResponse]
     created_at: datetime
     updated_at: datetime

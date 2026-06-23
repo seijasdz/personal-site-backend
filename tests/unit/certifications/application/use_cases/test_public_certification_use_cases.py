@@ -68,6 +68,7 @@ async def test_list_public_certifications_returns_paginated_results() -> None:
                 is_featured=True,
                 badge_media_id=None,
                 badge_key="aws-solutions-architect",
+                badge_image_url="https://cdn.example.com/badges/aws.png",
                 technologies=[
                     PublicCertificationTechnologyReadModel(
                         technology_id=technology_id,

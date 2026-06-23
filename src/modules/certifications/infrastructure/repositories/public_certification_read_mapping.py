@@ -28,6 +28,7 @@ def map_list_item_model(
         is_featured=model.is_featured,
         badge_media_id=model.badge_media_id,
         badge_key=model.badge_key,
+        badge_image_url=model.badge_image_url,
         technologies=[
             PublicCertificationTechnologyReadModel(
                 technology_id=link.technology_id,

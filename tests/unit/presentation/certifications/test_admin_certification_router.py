@@ -75,6 +75,7 @@ def test_create_certification_returns_created_response(
             is_featured=True,
             badge_media_id=None,
             badge_key=None,
+            badge_image_url=None,
             technologies=[],
             created_by=current_user.id,
             updated_by=current_user.id,
@@ -232,6 +233,7 @@ def test_list_certifications_returns_paginated_response(
                     expires_at=None,
                     is_featured=True,
                     badge_key="aws-solutions-architect",
+                    badge_image_url="https://cdn.example.com/badges/aws.png",
                     created_at=created_at,
                     updated_at=created_at,
                 )
