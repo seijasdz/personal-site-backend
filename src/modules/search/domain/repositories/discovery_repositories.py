@@ -43,24 +43,6 @@ class BlogDiscoveryRepository(ABC):
     ) -> list[DiscoveryCandidate]: ...
 
 
-class ArchitectureDiscoveryRepository(ABC):
-    @abstractmethod
-    async def get_manual_related_entries(
-        self,
-        architecture_entry_id: UUID,
-        *,
-        limit: int,
-    ) -> list[RelatedContentResult]: ...
-
-    @abstractmethod
-    async def get_similar_entry_candidates(
-        self,
-        architecture_entry_id: UUID,
-        *,
-        limit: int,
-    ) -> list[DiscoveryCandidate]: ...
-
-
 class AiShowcaseDiscoveryRepository(ABC):
     @abstractmethod
     async def get_manual_related_entries(

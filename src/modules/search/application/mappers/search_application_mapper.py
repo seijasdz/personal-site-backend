@@ -8,7 +8,6 @@ from modules.search.application.exceptions.search_application_errors import (
 )
 from modules.search.application.queries.search_queries import (
     SearchAiShowcaseQuery,
-    SearchArchitectureQuery,
     SearchBlogQuery,
     SearchContentQuery,
     SearchProjectsQuery,
@@ -76,17 +75,6 @@ class SearchApplicationMapper:
             query=query.query,
             page_request=_build_page_request(query.page, query.page_size),
             content_types=frozenset({SearchContentType.BLOG}),
-            featured_only=query.featured_only,
-        )
-
-    @staticmethod
-    def to_criteria_from_architecture_query(
-        query: SearchArchitectureQuery,
-    ) -> SearchCriteria:
-        return SearchCriteria(
-            query=query.query,
-            page_request=_build_page_request(query.page, query.page_size),
-            content_types=frozenset({SearchContentType.ARCHITECTURE}),
             featured_only=query.featured_only,
         )
 

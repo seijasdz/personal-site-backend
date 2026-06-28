@@ -13,16 +13,12 @@ from modules.search.application.mappers.search_application_mapper import (
 )
 from modules.search.application.queries.search_queries import (
     SearchAiShowcaseQuery,
-    SearchArchitectureQuery,
     SearchBlogQuery,
     SearchContentQuery,
     SearchProjectsQuery,
 )
 from modules.search.application.use_cases.search_ai_showcase_use_case import (
     SearchAiShowcaseUseCase,
-)
-from modules.search.application.use_cases.search_architecture_use_case import (
-    SearchArchitectureUseCase,
 )
 from modules.search.application.use_cases.search_blog_use_case import (
     SearchBlogUseCase,
@@ -142,22 +138,6 @@ async def test_search_blog_use_case_delegates_to_repository() -> None:
 
     assert repository.last_criteria is not None
     assert repository.last_criteria.content_types == frozenset({SearchContentType.BLOG})
-
-
-@pytest.mark.asyncio
-async def test_search_architecture_use_case_delegates_to_repository() -> None:
-    repository = FakeSearchRepository()
-    use_case = SearchArchitectureUseCase(
-        unit_of_work_factory=lambda: FakeUnitOfWork(repository),
-        repository_factory=lambda _session: repository,
-    )
-
-    await use_case.execute(SearchArchitectureQuery(query="modular"))
-
-    assert repository.last_criteria is not None
-    assert repository.last_criteria.content_types == frozenset(
-        {SearchContentType.ARCHITECTURE}
-    )
 
 
 @pytest.mark.asyncio

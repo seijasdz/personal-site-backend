@@ -39,11 +39,6 @@ from modules.ai.infrastructure.database.ai_showcase_models import (  # noqa: E40
     AiShowcaseEntryTechnologyModel,  # noqa: F401
     AiShowcaseRelatedEntryModel,  # noqa: F401
 )
-from modules.architecture.infrastructure.database.architecture_models import (  # noqa: E402
-    ArchitectureEntryModel,  # noqa: F401
-    ArchitectureEntryTechnologyModel,  # noqa: F401
-    ArchitectureRelatedEntryModel,  # noqa: F401
-)
 from modules.certifications.infrastructure.database.certification_model import (  # noqa: E402
     CertificationModel,  # noqa: F401
 )

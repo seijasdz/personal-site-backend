@@ -12,12 +12,6 @@ from modules.search.application.use_cases.get_related_ai_showcase_entries_use_ca
 from modules.search.application.use_cases.get_related_ai_showcase_entries_use_case import (  # noqa: E501
     RepositoryFactory as AiShowcaseDiscoveryRepositoryFactory,
 )
-from modules.search.application.use_cases.get_related_architecture_entries_use_case import (  # noqa: E501
-    GetRelatedArchitectureEntriesUseCase,
-)
-from modules.search.application.use_cases.get_related_architecture_entries_use_case import (  # noqa: E501
-    RepositoryFactory as ArchitectureDiscoveryRepositoryFactory,
-)
 from modules.search.application.use_cases.get_related_blog_posts_use_case import (
     GetRelatedBlogPostsUseCase,
 )
@@ -35,12 +29,6 @@ from modules.search.application.use_cases.search_ai_showcase_use_case import (
 )
 from modules.search.application.use_cases.search_ai_showcase_use_case import (
     SearchAiShowcaseUseCase,
-)
-from modules.search.application.use_cases.search_architecture_use_case import (
-    RepositoryFactory as ArchitectureSearchRepositoryFactory,
-)
-from modules.search.application.use_cases.search_architecture_use_case import (
-    SearchArchitectureUseCase,
 )
 from modules.search.application.use_cases.search_blog_use_case import (
     RepositoryFactory as BlogSearchRepositoryFactory,
@@ -62,13 +50,11 @@ from modules.search.application.use_cases.search_projects_use_case import (
 )
 from modules.search.domain.repositories.discovery_repositories import (
     AiShowcaseDiscoveryRepository,
-    ArchitectureDiscoveryRepository,
     BlogDiscoveryRepository,
     ProjectDiscoveryRepository,
 )
 from modules.search.domain.repositories.search_repositories import (
     AiShowcaseSearchRepository,
-    ArchitectureSearchRepository,
     BlogSearchRepository,
     ProjectSearchRepository,
     SearchRepository,
@@ -78,12 +64,6 @@ from modules.search.infrastructure.repositories.sqlalchemy_ai_showcase_discovery
 )
 from modules.search.infrastructure.repositories.sqlalchemy_ai_showcase_search_repository import (  # noqa: E501
     SqlAlchemyAiShowcaseSearchRepository,
-)
-from modules.search.infrastructure.repositories.sqlalchemy_architecture_discovery_repository import (  # noqa: E501
-    SqlAlchemyArchitectureDiscoveryRepository,
-)
-from modules.search.infrastructure.repositories.sqlalchemy_architecture_search_repository import (  # noqa: E501
-    SqlAlchemyArchitectureSearchRepository,
 )
 from modules.search.infrastructure.repositories.sqlalchemy_blog_discovery_repository import (  # noqa: E501
     SqlAlchemyBlogDiscoveryRepository,
@@ -119,12 +99,6 @@ def build_blog_search_repository(session: AsyncSession) -> BlogSearchRepository:
     return SqlAlchemyBlogSearchRepository(session)
 
 
-def build_architecture_search_repository(
-    session: AsyncSession,
-) -> ArchitectureSearchRepository:
-    return SqlAlchemyArchitectureSearchRepository(session)
-
-
 def build_ai_showcase_search_repository(
     session: AsyncSession,
 ) -> AiShowcaseSearchRepository:
@@ -141,13 +115,6 @@ def _project_search_repository_factory() -> ProjectSearchRepositoryFactory:
 
 def _blog_search_repository_factory() -> BlogSearchRepositoryFactory:
     return cast(BlogSearchRepositoryFactory, build_blog_search_repository)
-
-
-def _architecture_search_repository_factory() -> ArchitectureSearchRepositoryFactory:
-    return cast(
-        ArchitectureSearchRepositoryFactory,
-        build_architecture_search_repository,
-    )
 
 
 def _ai_showcase_search_repository_factory() -> AiShowcaseSearchRepositoryFactory:
@@ -182,14 +149,6 @@ def build_search_blog_use_case() -> SearchBlogUseCase:
     )
 
 
-def build_search_architecture_use_case() -> SearchArchitectureUseCase:
-    session_factory = get_session_factory()
-    return SearchArchitectureUseCase(
-        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
-        repository_factory=_architecture_search_repository_factory(),
-    )
-
-
 def build_search_ai_showcase_use_case() -> SearchAiShowcaseUseCase:
     session_factory = get_session_factory()
     return SearchAiShowcaseUseCase(
@@ -208,12 +167,6 @@ def build_blog_discovery_repository(session: AsyncSession) -> BlogDiscoveryRepos
     return SqlAlchemyBlogDiscoveryRepository(session)
 
 
-def build_architecture_discovery_repository(
-    session: AsyncSession,
-) -> ArchitectureDiscoveryRepository:
-    return SqlAlchemyArchitectureDiscoveryRepository(session)
-
-
 def build_ai_showcase_discovery_repository(
     session: AsyncSession,
 ) -> AiShowcaseDiscoveryRepository:
@@ -226,15 +179,6 @@ def _project_discovery_repository_factory() -> ProjectDiscoveryRepositoryFactory
 
 def _blog_discovery_repository_factory() -> BlogDiscoveryRepositoryFactory:
     return cast(BlogDiscoveryRepositoryFactory, build_blog_discovery_repository)
-
-
-def _architecture_discovery_repository_factory() -> (
-    ArchitectureDiscoveryRepositoryFactory
-):
-    return cast(
-        ArchitectureDiscoveryRepositoryFactory,
-        build_architecture_discovery_repository,
-    )
 
 
 def _ai_showcase_discovery_repository_factory() -> AiShowcaseDiscoveryRepositoryFactory:
@@ -258,16 +202,6 @@ def build_get_related_blog_posts_use_case() -> GetRelatedBlogPostsUseCase:
     return GetRelatedBlogPostsUseCase(
         unit_of_work_factory=lambda: create_unit_of_work(session_factory),
         repository_factory=_blog_discovery_repository_factory(),
-    )
-
-
-def build_get_related_architecture_entries_use_case() -> (
-    GetRelatedArchitectureEntriesUseCase
-):
-    session_factory = get_session_factory()
-    return GetRelatedArchitectureEntriesUseCase(
-        unit_of_work_factory=lambda: create_unit_of_work(session_factory),
-        repository_factory=_architecture_discovery_repository_factory(),
     )
 
 

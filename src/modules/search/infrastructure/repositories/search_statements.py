@@ -1,9 +1,6 @@
 from sqlalchemy import Select, func, literal, select
 
 from modules.ai.infrastructure.database.ai_showcase_models import AiShowcaseEntryModel
-from modules.architecture.infrastructure.database.architecture_models import (
-    ArchitectureEntryModel,
-)
 from modules.blog.infrastructure.database.blog_post_model import BlogPostModel
 from modules.projects.infrastructure.database.project_model import ProjectModel
 from modules.search.domain.enums.search_content_type import SearchContentType
@@ -69,32 +66,6 @@ def build_blog_search_statement(criteria: SearchCriteria) -> Select:
     )
     if criteria.featured_only:
         statement = statement.where(BlogPostModel.is_featured.is_(True))
-    return statement
-
-
-def build_architecture_search_statement(criteria: SearchCriteria) -> Select:
-    tsquery = build_tsquery(criteria.normalized_query)
-    rank = func.ts_rank(ArchitectureEntryModel.search_vector, tsquery).label("rank")
-    statement = (
-        select(
-            ArchitectureEntryModel.id.label("id"),
-            literal(SearchContentType.ARCHITECTURE.value).label("content_type"),
-            ArchitectureEntryModel.title.label("title"),
-            ArchitectureEntryModel.slug.label("slug"),
-            ArchitectureEntryModel.summary.label("excerpt_or_summary"),
-            rank,
-            ArchitectureEntryModel.is_featured.label("is_featured"),
-            ArchitectureEntryModel.updated_at.label("published_at"),
-            ArchitectureEntryModel.cover_media_id.label("cover_media_id"),
-        )
-        .where(
-            ArchitectureEntryModel.publication_status == PublicationStatus.PUBLISHED,
-            ArchitectureEntryModel.deleted_at.is_(None),
-            ArchitectureEntryModel.search_vector.op("@@")(tsquery),
-        )
-    )
-    if criteria.featured_only:
-        statement = statement.where(ArchitectureEntryModel.is_featured.is_(True))
     return statement
 
 

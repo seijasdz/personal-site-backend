@@ -12,7 +12,6 @@ from modules.search.infrastructure.repositories.search_query_support import (
 )
 from modules.search.infrastructure.repositories.search_statements import (
     build_ai_showcase_search_statement,
-    build_architecture_search_statement,
     build_blog_search_statement,
     build_project_search_statement,
 )
@@ -31,8 +30,6 @@ class SqlAlchemySearchRepository(SearchRepository):
             statements.append(build_project_search_statement(criteria))
         if criteria.includes_content_type(SearchContentType.BLOG):
             statements.append(build_blog_search_statement(criteria))
-        if criteria.includes_content_type(SearchContentType.ARCHITECTURE):
-            statements.append(build_architecture_search_statement(criteria))
         if criteria.includes_content_type(SearchContentType.AI_SHOWCASE):
             statements.append(build_ai_showcase_search_statement(criteria))
 

@@ -20,11 +20,6 @@ class BlogSearchRepository(ABC):
     async def search(self, criteria: SearchCriteria) -> PaginatedResult[SearchResult]: ...  # noqa: E501
 
 
-class ArchitectureSearchRepository(ABC):
-    @abstractmethod
-    async def search(self, criteria: SearchCriteria) -> PaginatedResult[SearchResult]: ...  # noqa: E501
-
-
 class AiShowcaseSearchRepository(ABC):
     @abstractmethod
     async def search(self, criteria: SearchCriteria) -> PaginatedResult[SearchResult]: ...  # noqa: E501

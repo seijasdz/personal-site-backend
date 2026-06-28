@@ -18,15 +18,6 @@ from modules.ai.presentation.public.routers.public_ai_showcase_router import (
 from modules.ai.presentation.routers.admin_ai_showcase_router import (
     router as admin_ai_showcase_router,
 )
-from modules.architecture.presentation.exception_handlers import (
-    register_architecture_exception_handlers,
-)
-from modules.architecture.presentation.public.routers.public_architecture_router import (  # noqa: E501
-    router as public_architecture_router,
-)
-from modules.architecture.presentation.routers.admin_architecture_router import (
-    router as admin_architecture_router,
-)
 from modules.auth.presentation.exception_handlers import (
     register_auth_exception_handlers,
 )
@@ -144,7 +135,6 @@ def create_app() -> FastAPI:
     register_certification_exception_handlers(app)
     register_project_exception_handlers(app)
     register_blog_exception_handlers(app)
-    register_architecture_exception_handlers(app)
     register_ai_showcase_exception_handlers(app)
     register_configuration_exception_handlers(app)
     register_search_exception_handlers(app)
@@ -162,13 +152,11 @@ def create_app() -> FastAPI:
     app.include_router(admin_blog_category_router, prefix="/api/v1")
     app.include_router(admin_blog_tag_router, prefix="/api/v1")
     app.include_router(admin_blog_post_router, prefix="/api/v1")
-    app.include_router(admin_architecture_router, prefix="/api/v1")
     app.include_router(admin_ai_showcase_router, prefix="/api/v1")
     app.include_router(admin_configuration_router, prefix="/api/v1")
     app.include_router(public_configuration_router, prefix="/api/v1")
     app.include_router(public_project_router, prefix="/api/v1")
     app.include_router(public_blog_post_router, prefix="/api/v1")
-    app.include_router(public_architecture_router, prefix="/api/v1")
     app.include_router(public_ai_showcase_router, prefix="/api/v1")
     app.include_router(public_search_router, prefix="/api/v1")
     return app

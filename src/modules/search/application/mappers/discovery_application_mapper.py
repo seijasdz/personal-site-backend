@@ -7,7 +7,6 @@ from modules.search.application.exceptions.search_application_errors import (
 )
 from modules.search.application.queries.discovery_queries import (
     GetRelatedAiShowcaseEntriesQuery,
-    GetRelatedArchitectureEntriesQuery,
     GetRelatedBlogPostsQuery,
     GetRelatedProjectsQuery,
 )
@@ -67,10 +66,6 @@ def validate_projects_query(query: GetRelatedProjectsQuery) -> int:
 
 
 def validate_blog_query(query: GetRelatedBlogPostsQuery) -> int:
-    return DiscoveryApplicationMapper.normalize_limit(query.limit)
-
-
-def validate_architecture_query(query: GetRelatedArchitectureEntriesQuery) -> int:
     return DiscoveryApplicationMapper.normalize_limit(query.limit)
 
 
