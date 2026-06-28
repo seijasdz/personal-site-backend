@@ -12,15 +12,6 @@ services:
     networks:
       - cmd_portfolio
 
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - cmd_portfolio
-
   minio:
     image: minio/minio:RELEASE.2022-12-02T19-19-22Z
     command: server /data --address :9000 --console-address :9001
@@ -37,7 +28,6 @@ services:
 
 volumes:
   postgres_data:
-  redis_data:
   minio_data:
 
 networks:

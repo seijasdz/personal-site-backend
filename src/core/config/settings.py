@@ -3,20 +3,18 @@ from pathlib import Path
 from typing import Any, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from core.ai.mode import AIMode
+from core.config.ai import normalize_ai_mode, normalize_optional_provider_name
 from core.config.auth_cookie import (
     AuthRefreshTokenCookieSameSite,
     normalize_auth_refresh_token_cookie_samesite,
     resolve_auth_refresh_token_cookie_secure,
 )
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
-from core.ai.mode import AIMode
-from core.config.ai import normalize_ai_mode, normalize_optional_provider_name
 from core.config.database import validate_database_url
 from core.config.environment import Environment, LogLevel
 from core.config.observability import validate_observability_header
-from core.config.redis import validate_redis_url
 from core.config.security import (
     validate_ed25519_private_key,
     validate_ed25519_public_key,
@@ -29,7 +27,6 @@ from core.config.storage import (
     validate_storage_endpoint,
     validate_storage_secret_key,
 )
-from core.config.taskiq import validate_taskiq_broker_url
 
 # settings.py lives at src/core/config/settings.py — parents[3] is the project root.
 _ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
@@ -49,8 +46,6 @@ class Settings(BaseSettings):
     debug: bool = Field(default=False)
     log_level: LogLevel = Field(default=LogLevel.INFO)
     database_url: SecretStr
-    redis_url: SecretStr
-    taskiq_broker_url: SecretStr
     jwt_signing_key_path: Path
     jwt_verifying_key_path: Path
     jwt_access_token_ttl_seconds: int = Field(default=900)
@@ -81,7 +76,6 @@ class Settings(BaseSettings):
     embedding_provider: str | None = Field(default=None)
     vector_store_provider: str | None = Field(default=None)
     evaluation_provider: str | None = Field(default=None)
-    background_jobs_enabled: bool = Field(default=False)
 
     @field_validator("ai_mode", mode="before")
     @classmethod
@@ -134,16 +128,6 @@ class Settings(BaseSettings):
     @classmethod
     def validate_database_url_field(cls, value: object) -> str:
         return validate_database_url(value)
-
-    @field_validator("redis_url", mode="before")
-    @classmethod
-    def validate_redis_url_field(cls, value: object) -> str:
-        return validate_redis_url(value)
-
-    @field_validator("taskiq_broker_url", mode="before")
-    @classmethod
-    def validate_taskiq_broker_url_field(cls, value: object) -> str:
-        return validate_taskiq_broker_url(value)
 
     @field_validator("jwt_signing_key_path", mode="before")
     @classmethod

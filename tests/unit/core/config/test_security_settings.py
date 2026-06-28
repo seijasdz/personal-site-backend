@@ -76,8 +76,6 @@ def test_settings_require_all_jwt_fields(monkeypatch: pytest.MonkeyPatch) -> Non
             database_url=SecretStr(
                 "postgresql+asyncpg://user:password@localhost:5432/cmd_portfolio"
             ),
-            redis_url=SecretStr("redis://localhost:6379/0"),
-            taskiq_broker_url=SecretStr("redis://localhost:6379/1"),
             storage_endpoint=VALID_STORAGE_ENDPOINT,
             storage_bucket=VALID_STORAGE_BUCKET,
             storage_access_key=VALID_STORAGE_ACCESS_KEY,

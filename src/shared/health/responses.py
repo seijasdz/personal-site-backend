@@ -9,4 +9,3 @@ class ComponentHealthResponse(BaseModel):
 class HealthResponse(BaseModel):
     healthy: bool
     database: ComponentHealthResponse
-    redis: ComponentHealthResponse

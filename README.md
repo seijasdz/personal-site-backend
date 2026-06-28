@@ -25,9 +25,7 @@ src/
 │   └── health/
 ├── modules/
 ├── infra/
-│   ├── database/
-│   ├── redis/
-│   └── taskiq/
+│   └── database/
 ├── presentation/
 │   └── health/
 └── main.py
@@ -141,8 +139,7 @@ Supported environment variables:
 | `DEBUG` | Debug mode flag | Derived from `APP_ENV` |
 | `LOG_LEVEL` | Logging level (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`) | `INFO` |
 | `DATABASE_URL` | PostgreSQL connection URL (SQLAlchemy format) | Required |
-| `REDIS_URL` | Redis connection URL (`redis://` or `rediss://`) | Required |
-| `TASKIQ_BROKER_URL` | Taskiq broker URL (`redis://` or `rediss://`) | Required |
+| `STORAGE_*` | MinIO/S3-compatible object storage settings | Required |
 
 Settings are validated at startup. Invalid configuration is rejected before the application boots.
 
@@ -167,25 +164,11 @@ Engine and session creation use `DATABASE_URL` from the centralized settings sys
 
 Database connectivity is verified through `infra.database.check_database_health()`.
 
-## Redis
-
-The async Redis client is created through `infra.redis.create_redis_client()`.
-
-Client creation uses `REDIS_URL` from the centralized settings system.
-
-Redis connectivity is verified through `infra.redis.check_redis_health()`.
-
-## Taskiq
-
-The Taskiq broker is created through `infra.taskiq.create_taskiq_broker()`.
-
-Broker creation uses `TASKIQ_BROKER_URL` from the centralized settings system.
-
 ## Health
 
 Operational health is exposed at `GET /health`.
 
-The endpoint reports database and Redis connectivity using existing infrastructure health checks.
+The endpoint reports database connectivity using the existing infrastructure health check.
 
 ## Docker Compose
 
@@ -196,11 +179,11 @@ Services:
 | Service | Image | Host Port | Purpose |
 |---|---|---|---|
 | `postgres` | `postgres:17-alpine` | `5432` | PostgreSQL database |
-| `redis` | `redis:7-alpine` | `6379` | Redis cache and messaging |
+| `minio` | `minio/minio:RELEASE.2022-12-02T19-19-22Z` | `9000`, `9001` | Object storage |
 
 Default connection URLs in `.env.example` align with these services.
 
-Persistent data is stored in named volumes `postgres_data` and `redis_data`.
+Persistent data is stored in named volumes `postgres_data` and `minio_data`.
 
 ## CI
 
@@ -226,7 +209,7 @@ Alembic reads `DATABASE_URL` from the centralized settings system.
 Run unit tests:
 
 ```bash
-uv run pytest tests/unit/core/config tests/unit/core/logging tests/unit/infra/database tests/unit/infra/redis tests/unit/infra/taskiq tests/unit/presentation/health tests/unit/migrations
+uv run pytest tests/unit/core/config tests/unit/core/logging tests/unit/infra/database tests/unit/presentation/health tests/unit/migrations
 ```
 
 ## License

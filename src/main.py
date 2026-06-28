@@ -3,7 +3,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from core.config import load_settings
 from infra.bootstrap.ai_foundation import bootstrap_ai_foundation
-from infra.bootstrap.background_jobs import bootstrap_background_jobs
 from infra.bootstrap.observability import (
     bootstrap_observability,
     get_observability_coordinator,
@@ -125,7 +124,6 @@ def create_app() -> FastAPI:
     settings = load_settings()
     bootstrap_observability(settings)
     bootstrap_ai_foundation(settings)
-    bootstrap_background_jobs(settings)
     app = FastAPI(title="CMD Portfolio Backend")
     if is_observability_middleware_enabled(settings):
         observability = get_observability_coordinator()
