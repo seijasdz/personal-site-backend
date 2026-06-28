@@ -5,8 +5,6 @@ from typing import Any, Self
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from core.ai.mode import AIMode
-from core.config.ai import normalize_ai_mode, normalize_optional_provider_name
 from core.config.auth_cookie import (
     AuthRefreshTokenCookieSameSite,
     normalize_auth_refresh_token_cookie_samesite,
@@ -71,45 +69,6 @@ class Settings(BaseSettings):
     performance_monitoring_enabled: bool = Field(default=False)
     request_id_header: str = Field(default="X-Request-ID")
     correlation_id_header: str = Field(default="X-Correlation-ID")
-    ai_mode: AIMode = Field(default=AIMode.DISABLED)
-    ai_provider: str | None = Field(default=None)
-    embedding_provider: str | None = Field(default=None)
-    vector_store_provider: str | None = Field(default=None)
-    evaluation_provider: str | None = Field(default=None)
-
-    @field_validator("ai_mode", mode="before")
-    @classmethod
-    def validate_ai_mode_field(cls, value: object) -> AIMode:
-        return normalize_ai_mode(value)
-
-    @field_validator("ai_provider", mode="before")
-    @classmethod
-    def validate_ai_provider_field(cls, value: object) -> str | None:
-        return normalize_optional_provider_name(value, field_name="AI_PROVIDER")
-
-    @field_validator("embedding_provider", mode="before")
-    @classmethod
-    def validate_embedding_provider_field(cls, value: object) -> str | None:
-        return normalize_optional_provider_name(
-            value,
-            field_name="EMBEDDING_PROVIDER",
-        )
-
-    @field_validator("vector_store_provider", mode="before")
-    @classmethod
-    def validate_vector_store_provider_field(cls, value: object) -> str | None:
-        return normalize_optional_provider_name(
-            value,
-            field_name="VECTOR_STORE_PROVIDER",
-        )
-
-    @field_validator("evaluation_provider", mode="before")
-    @classmethod
-    def validate_evaluation_provider_field(cls, value: object) -> str | None:
-        return normalize_optional_provider_name(
-            value,
-            field_name="EVALUATION_PROVIDER",
-        )
 
     @field_validator("request_id_header", mode="before")
     @classmethod

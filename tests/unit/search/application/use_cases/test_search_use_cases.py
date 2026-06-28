@@ -12,13 +12,9 @@ from modules.search.application.mappers.search_application_mapper import (
     SearchApplicationMapper,
 )
 from modules.search.application.queries.search_queries import (
-    SearchAiShowcaseQuery,
     SearchBlogQuery,
     SearchContentQuery,
     SearchProjectsQuery,
-)
-from modules.search.application.use_cases.search_ai_showcase_use_case import (
-    SearchAiShowcaseUseCase,
 )
 from modules.search.application.use_cases.search_blog_use_case import (
     SearchBlogUseCase,
@@ -138,22 +134,6 @@ async def test_search_blog_use_case_delegates_to_repository() -> None:
 
     assert repository.last_criteria is not None
     assert repository.last_criteria.content_types == frozenset({SearchContentType.BLOG})
-
-
-@pytest.mark.asyncio
-async def test_search_ai_showcase_use_case_delegates_to_repository() -> None:
-    repository = FakeSearchRepository()
-    use_case = SearchAiShowcaseUseCase(
-        unit_of_work_factory=lambda: FakeUnitOfWork(repository),
-        repository_factory=lambda _session: repository,
-    )
-
-    await use_case.execute(SearchAiShowcaseQuery(query="agents"))
-
-    assert repository.last_criteria is not None
-    assert repository.last_criteria.content_types == frozenset(
-        {SearchContentType.AI_SHOWCASE}
-    )
 
 
 def test_search_mapper_rejects_invalid_page_size() -> None:

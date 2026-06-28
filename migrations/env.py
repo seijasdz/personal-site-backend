@@ -34,11 +34,6 @@ from modules.blog.infrastructure.database.blog_post_model import (  # noqa: E402
 from modules.blog.infrastructure.database.blog_tag_model import (  # noqa: E402
     BlogTagModel,  # noqa: F401
 )
-from modules.ai.infrastructure.database.ai_showcase_models import (  # noqa: E402
-    AiShowcaseEntryModel,  # noqa: F401
-    AiShowcaseEntryTechnologyModel,  # noqa: F401
-    AiShowcaseRelatedEntryModel,  # noqa: F401
-)
 from modules.certifications.infrastructure.database.certification_model import (  # noqa: E402
     CertificationModel,  # noqa: F401
 )

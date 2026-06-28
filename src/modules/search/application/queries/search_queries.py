@@ -26,11 +26,3 @@ class SearchBlogQuery:
     page: int = 1
     page_size: int = 20
     featured_only: bool = False
-
-
-@dataclass(frozen=True)
-class SearchAiShowcaseQuery:
-    query: str
-    page: int = 1
-    page_size: int = 20
-    featured_only: bool = False

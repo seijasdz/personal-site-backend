@@ -41,4 +41,4 @@ def test_search_criteria_includes_all_content_types_by_default() -> None:
 
     assert criteria.content_types is None
     assert criteria.includes_content_type(SearchContentType.PROJECT) is True
-    assert criteria.includes_content_type(SearchContentType.AI_SHOWCASE) is True
+    assert criteria.includes_content_type(SearchContentType.BLOG) is True

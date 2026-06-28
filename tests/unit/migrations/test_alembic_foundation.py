@@ -59,4 +59,5 @@ def test_versions_directory_contains_identity_and_media_migrations() -> None:
         "u1e2f3a4b5c6_project_schema_v2.py",
         "v2f3a4b5c6d7_remove_services_table.py",
         "w3a4b5c6d7e8_remove_architecture_tables.py",
+        "x4a5b6c7d8e9_remove_ai_showcase_tables.py",
     ]

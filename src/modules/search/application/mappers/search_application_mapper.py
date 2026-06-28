@@ -7,7 +7,6 @@ from modules.search.application.exceptions.search_application_errors import (
     InvalidSearchQueryError,
 )
 from modules.search.application.queries.search_queries import (
-    SearchAiShowcaseQuery,
     SearchBlogQuery,
     SearchContentQuery,
     SearchProjectsQuery,
@@ -75,17 +74,6 @@ class SearchApplicationMapper:
             query=query.query,
             page_request=_build_page_request(query.page, query.page_size),
             content_types=frozenset({SearchContentType.BLOG}),
-            featured_only=query.featured_only,
-        )
-
-    @staticmethod
-    def to_criteria_from_ai_showcase_query(
-        query: SearchAiShowcaseQuery,
-    ) -> SearchCriteria:
-        return SearchCriteria(
-            query=query.query,
-            page_request=_build_page_request(query.page, query.page_size),
-            content_types=frozenset({SearchContentType.AI_SHOWCASE}),
             featured_only=query.featured_only,
         )
 
