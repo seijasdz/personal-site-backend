@@ -70,9 +70,6 @@ from modules.experience.infrastructure.database.experience_entry_model import ( 
 from modules.experience.infrastructure.database.experience_entry_technology_model import (  # noqa: E402
     ExperienceEntryTechnologyModel,  # noqa: F401
 )
-from modules.services.infrastructure.database.service_model import (  # noqa: E402
-    ServiceModel,  # noqa: F401
-)
 from modules.technologies.infrastructure.database.technology_model import (  # noqa: E402
     TechnologyModel,  # noqa: F401
 )

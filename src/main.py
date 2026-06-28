@@ -102,12 +102,6 @@ from modules.search.presentation.exception_handlers import (
 from modules.search.presentation.public.routers.public_search_router import (
     router as public_search_router,
 )
-from modules.services.presentation.exception_handlers import (
-    register_service_exception_handlers,
-)
-from modules.services.presentation.routers.admin_service_router import (
-    router as admin_service_router,
-)
 from modules.technologies.presentation.exception_handlers import (
     register_technology_exception_handlers,
 )
@@ -146,7 +140,6 @@ def create_app() -> FastAPI:
     register_auth_exception_handlers(app)
     register_media_exception_handlers(app)
     register_technology_exception_handlers(app)
-    register_service_exception_handlers(app)
     register_experience_exception_handlers(app)
     register_certification_exception_handlers(app)
     register_project_exception_handlers(app)
@@ -161,7 +154,6 @@ def create_app() -> FastAPI:
     app.include_router(public_media_router, prefix="/api/v1")
     app.include_router(admin_technology_router, prefix="/api/v1")
     app.include_router(public_technology_router, prefix="/api/v1")
-    app.include_router(admin_service_router, prefix="/api/v1")
     app.include_router(admin_experience_router, prefix="/api/v1")
     app.include_router(public_experience_router, prefix="/api/v1")
     app.include_router(admin_certification_router, prefix="/api/v1")

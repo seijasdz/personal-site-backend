@@ -133,6 +133,11 @@ Avoid predicting distant requirements.
 
 Refactor when reality changes instead of designing for unknown possibilities.
 
+
+Implementation size is never evidence of product value.
+
+Existing code, endpoints, tests, schemas, or database tables cannot be used as justification for preserving a domain. They only represent migration cost.
+
 ---
 
 # Architectural Review Questions

@@ -57,4 +57,5 @@ def test_versions_directory_contains_identity_and_media_migrations() -> None:
         "s9c0d1e2f3a4_certifications_badge_key.py",
         "t0d1e2f3a4b5_certifications_badge_image_url.py",
         "u1e2f3a4b5c6_project_schema_v2.py",
+        "v2f3a4b5c6d7_remove_services_table.py",
     ]
