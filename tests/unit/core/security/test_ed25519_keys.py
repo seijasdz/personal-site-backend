@@ -1,9 +1,21 @@
 from pathlib import Path
 
 import pytest
+from tests.helpers.security import get_test_jwt_key_pems
 from tests.helpers.settings import make_test_settings
 
 from core.security.ed25519_keys import Ed25519KeyLoader
+
+
+def test_ed25519_key_loader_loads_valid_key_pair_from_pem() -> None:
+    signing_pem, verifying_pem = get_test_jwt_key_pems()
+    key_material = Ed25519KeyLoader.load_from_pem(
+        signing_key_pem=signing_pem,
+        verifying_key_pem=verifying_pem,
+    )
+
+    assert key_material.signing_key_pem.startswith(b"-----BEGIN PRIVATE KEY-----")
+    assert key_material.verifying_key_pem.startswith(b"-----BEGIN PUBLIC KEY-----")
 
 
 def test_ed25519_key_loader_loads_valid_key_pair() -> None:

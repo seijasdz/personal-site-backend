@@ -49,6 +49,58 @@ def test_non_postgresql_database_url_is_rejected(
         load_test_settings()
 
 
+def test_postgres_scheme_database_url_is_normalized(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgres://user:password@db.example.com:5432/cmd_portfolio",
+    )
+
+    settings = load_test_settings()
+
+    assert settings.database_url.get_secret_value() == (
+        "postgresql+asyncpg://user:password@db.example.com:5432/cmd_portfolio"
+    )
+
+
+def test_postgresql_scheme_database_url_is_normalized(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql://user:password@db.example.com:5432/cmd_portfolio",
+    )
+
+    settings = load_test_settings()
+
+    assert settings.database_url.get_secret_value() == (
+        "postgresql+asyncpg://user:password@db.example.com:5432/cmd_portfolio"
+    )
+
+
+def test_asyncpg_database_url_is_unchanged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", VALID_DATABASE_URL)
+
+    settings = load_test_settings()
+
+    assert settings.database_url.get_secret_value() == VALID_DATABASE_URL
+
+
+def test_non_async_postgresql_driver_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql+psycopg2://user:password@localhost:5432/cmd_portfolio",
+    )
+
+    with pytest.raises(ValidationError):
+        load_test_settings()
+
+
 def test_settings_requires_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("DATABASE_URL", raising=False)
 

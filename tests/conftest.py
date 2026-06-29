@@ -12,6 +12,7 @@ VALID_STORAGE_ENDPOINT = "http://localhost:9000"
 VALID_STORAGE_BUCKET = "cmd-portfolio"
 VALID_STORAGE_ACCESS_KEY = "minioadmin"
 VALID_STORAGE_SECRET_KEY = "minioadmin"
+VALID_CORS_ALLOWED_ORIGINS = "http://localhost:3000"
 
 
 def docker_available() -> bool:
@@ -47,3 +48,4 @@ def set_required_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("STORAGE_BUCKET", VALID_STORAGE_BUCKET)
     monkeypatch.setenv("STORAGE_ACCESS_KEY", VALID_STORAGE_ACCESS_KEY)
     monkeypatch.setenv("STORAGE_SECRET_KEY", VALID_STORAGE_SECRET_KEY)
+    monkeypatch.setenv("CORS_ALLOWED_ORIGINS", VALID_CORS_ALLOWED_ORIGINS)

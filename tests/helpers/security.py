@@ -32,3 +32,11 @@ def get_test_jwt_key_paths() -> tuple[Path, Path]:
         )
     )
     return signing_key_path, verifying_key_path
+
+
+def get_test_jwt_key_pems() -> tuple[str, str]:
+    signing_key_path, verifying_key_path = get_test_jwt_key_paths()
+    return (
+        signing_key_path.read_text(encoding="utf-8"),
+        verifying_key_path.read_text(encoding="utf-8"),
+    )

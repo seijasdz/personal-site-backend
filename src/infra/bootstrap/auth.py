@@ -38,10 +38,7 @@ def get_settings() -> Settings:
 
 def get_jwt_token_service() -> JwtTokenService:
     resolved_settings = load_settings()
-    key_material = Ed25519KeyLoader.load(
-        signing_key_path=resolved_settings.jwt_signing_key_path,
-        verifying_key_path=resolved_settings.jwt_verifying_key_path,
-    )
+    key_material = Ed25519KeyLoader.load_from_settings(resolved_settings)
     return JwtTokenService(settings=resolved_settings, key_material=key_material)
 
 

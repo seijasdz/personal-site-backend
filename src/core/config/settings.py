@@ -1,22 +1,22 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Self
+from typing import Annotated, Any, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from core.config.auth_cookie import (
     AuthRefreshTokenCookieSameSite,
     normalize_auth_refresh_token_cookie_samesite,
     resolve_auth_refresh_token_cookie_secure,
 )
+from core.config.cors import parse_allowed_origins
 from core.config.database import validate_database_url
 from core.config.environment import Environment, LogLevel
 from core.config.observability import validate_observability_header
 from core.config.security import (
-    validate_ed25519_private_key,
-    validate_ed25519_public_key,
-    validate_jwt_key_path,
+    normalize_optional_jwt_key_path,
+    normalize_optional_jwt_key_pem,
     validate_token_ttl_seconds,
 )
 from core.config.storage import (
@@ -44,8 +44,10 @@ class Settings(BaseSettings):
     debug: bool = Field(default=False)
     log_level: LogLevel = Field(default=LogLevel.INFO)
     database_url: SecretStr
-    jwt_signing_key_path: Path
-    jwt_verifying_key_path: Path
+    jwt_signing_key: SecretStr | None = Field(default=None)
+    jwt_verifying_key: SecretStr | None = Field(default=None)
+    jwt_signing_key_path: Path | None = Field(default=None)
+    jwt_verifying_key_path: Path | None = Field(default=None)
     jwt_access_token_ttl_seconds: int = Field(default=900)
     jwt_refresh_token_ttl_seconds: int = Field(default=604_800)
     auth_refresh_token_cookie_name: str = Field(default="refresh_token")
@@ -57,6 +59,7 @@ class Settings(BaseSettings):
     auth_refresh_token_cookie_domain: str | None = Field(default=None)
     jwt_issuer: str = Field(default="cmd-portfolio-backend")
     jwt_audience: str = Field(default="cmd-portfolio-api")
+    cors_allowed_origins: Annotated[list[str], NoDecode]
     storage_endpoint: str
     storage_bucket: str
     storage_access_key: str
@@ -88,15 +91,31 @@ class Settings(BaseSettings):
     def validate_database_url_field(cls, value: object) -> str:
         return validate_database_url(value)
 
+    @field_validator("jwt_signing_key", mode="before")
+    @classmethod
+    def validate_jwt_signing_key_field(cls, value: object) -> SecretStr | None:
+        return normalize_optional_jwt_key_pem(value, field_name="JWT_SIGNING_KEY")
+
+    @field_validator("jwt_verifying_key", mode="before")
+    @classmethod
+    def validate_jwt_verifying_key_field(cls, value: object) -> SecretStr | None:
+        return normalize_optional_jwt_key_pem(value, field_name="JWT_VERIFYING_KEY")
+
     @field_validator("jwt_signing_key_path", mode="before")
     @classmethod
-    def validate_jwt_signing_key_path_field(cls, value: object) -> Path:
-        return validate_jwt_key_path(value, field_name="JWT_SIGNING_KEY_PATH")
+    def validate_jwt_signing_key_path_field(cls, value: object) -> Path | None:
+        return normalize_optional_jwt_key_path(
+            value,
+            field_name="JWT_SIGNING_KEY_PATH",
+        )
 
     @field_validator("jwt_verifying_key_path", mode="before")
     @classmethod
-    def validate_jwt_verifying_key_path_field(cls, value: object) -> Path:
-        return validate_jwt_key_path(value, field_name="JWT_VERIFYING_KEY_PATH")
+    def validate_jwt_verifying_key_path_field(cls, value: object) -> Path | None:
+        return normalize_optional_jwt_key_path(
+            value,
+            field_name="JWT_VERIFYING_KEY_PATH",
+        )
 
     @field_validator("jwt_access_token_ttl_seconds", mode="before")
     @classmethod
@@ -130,6 +149,11 @@ class Settings(BaseSettings):
             raise ValueError("AUTH_REFRESH_TOKEN_COOKIE_PATH must start with '/'.")
         return normalized
 
+    @field_validator("cors_allowed_origins", mode="before")
+    @classmethod
+    def validate_cors_allowed_origins_field(cls, value: object) -> list[str]:
+        return parse_allowed_origins(value)
+
     @field_validator("storage_endpoint", mode="before")
     @classmethod
     def validate_storage_endpoint_field(cls, value: object) -> str:
@@ -154,13 +178,69 @@ class Settings(BaseSettings):
     def validate_jwt_key_material(self) -> Self:
         from core.security.ed25519_keys import Ed25519KeyLoader
 
-        validate_ed25519_private_key(self.jwt_signing_key_path)
-        validate_ed25519_public_key(self.jwt_verifying_key_path)
+        has_signing_pem = self.jwt_signing_key is not None
+        has_verifying_pem = self.jwt_verifying_key is not None
+
+        if has_signing_pem != has_verifying_pem:
+            raise ValueError(
+                "JWT_SIGNING_KEY and JWT_VERIFYING_KEY must both be set "
+                "when configuring JWT keys from environment variables."
+            )
+
+        if has_signing_pem and has_verifying_pem:
+            signing_key = self.jwt_signing_key
+            verifying_key = self.jwt_verifying_key
+            assert signing_key is not None
+            assert verifying_key is not None
+            Ed25519KeyLoader.load_from_pem(
+                signing_key_pem=signing_key.get_secret_value(),
+                verifying_key_pem=verifying_key.get_secret_value(),
+            )
+            return self
+
+        if self.jwt_signing_key_path is None or self.jwt_verifying_key_path is None:
+            raise ValueError(
+                "JWT keys must be configured via JWT_SIGNING_KEY and "
+                "JWT_VERIFYING_KEY or JWT_SIGNING_KEY_PATH and "
+                "JWT_VERIFYING_KEY_PATH."
+            )
+
         Ed25519KeyLoader.load(
             signing_key_path=self.jwt_signing_key_path,
             verifying_key_path=self.jwt_verifying_key_path,
         )
         return self
+
+    @model_validator(mode="before")
+    @classmethod
+    def prefer_jwt_pem_over_paths(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+
+        def _has_pem(*keys: str) -> bool:
+            for key in keys:
+                value = data.get(key)
+                if value is None:
+                    continue
+                if isinstance(value, SecretStr):
+                    if value.get_secret_value().strip():
+                        return True
+                elif str(value).strip():
+                    return True
+            return False
+
+        if _has_pem("jwt_signing_key", "JWT_SIGNING_KEY") and _has_pem(
+            "jwt_verifying_key",
+            "JWT_VERIFYING_KEY",
+        ):
+            return {
+                key: value
+                for key, value in data.items()
+                if str(key).lower()
+                not in {"jwt_signing_key_path", "jwt_verifying_key_path"}
+            }
+
+        return data
 
     @model_validator(mode="before")
     @classmethod

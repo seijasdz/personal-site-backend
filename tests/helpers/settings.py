@@ -11,6 +11,7 @@ VALID_STORAGE_ENDPOINT = "http://localhost:9000"
 VALID_STORAGE_BUCKET = "cmd-portfolio"
 VALID_STORAGE_ACCESS_KEY = "minioadmin"
 VALID_STORAGE_SECRET_KEY = "minioadmin"
+VALID_CORS_ALLOWED_ORIGINS = "http://localhost:3000"
 
 
 def default_settings_kwargs() -> dict[str, object]:
@@ -19,6 +20,7 @@ def default_settings_kwargs() -> dict[str, object]:
         "database_url": SecretStr(VALID_DATABASE_URL),
         "jwt_signing_key_path": signing_key_path,
         "jwt_verifying_key_path": verifying_key_path,
+        "cors_allowed_origins": ["http://localhost:3000"],
         "storage_endpoint": VALID_STORAGE_ENDPOINT,
         "storage_bucket": VALID_STORAGE_BUCKET,
         "storage_access_key": VALID_STORAGE_ACCESS_KEY,
